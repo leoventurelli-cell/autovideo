@@ -1,0 +1,97 @@
+🧠 Escrevendo o roteiro (curto)...
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199093, Requested 3145. Please try again in 16m6.816s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199093, Requested 3145. Please try again in 16m6.816s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199093, Requested 3121. Please try again in 15m56.448s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199092, Requested 3064. Please try again in 15m31.392s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199092, Requested 3145. Please try again in 16m6.384s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199092, Requested 3099. Please try again in 15m46.512s. Need more tokens? Upgrade to Dev Tier today at https:/
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   roteiro com 120 palavras (mínimo 133), pedindo versão maior...
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198808, Requested 3275. Please try again in 14m59.856s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198808, Requested 3275. Please try again in 14m59.856s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198808, Requested 2954. Please try again in 12m41.184s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198807, Requested 2978. Please try again in 12m51.12s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198807, Requested 3275. Please try again in 14m59.424s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198807, Requested 3251. Please try again in 14m49.056s. Need more tokens? Upgrade to Dev Tier today at https:/
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   roteiro com 118 palavras (mínimo 133), pedindo versão maior...
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198525, Requested 3078. Please try again in 11m32.496s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198525, Requested 3124. Please try again in 11m52.368s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198525, Requested 3054. Please try again in 11m22.127999999s. Need more tokens? Upgrade to Dev Tier today at h
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198524, Requested 3124. Please try again in 11m51.936s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198524, Requested 2420. Please try again in 6m47.808s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198524, Requested 3100. Please try again in 11m41.568s. Need more tokens? Upgrade to Dev Tier today at https:/
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   ✨ título viral: OVNIs no Oriente Médio: o que se sabe?
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1779. Please try again in 10m48s. Need more tokens? Upgrade to Dev Tier today at https://con
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1779. Please try again in 10m48s. Need more tokens? Upgrade to Dev Tier today at https://con
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1794. Please try again in 10m54.48s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199720, Requested 2064. Please try again in 12m50.688s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199720, Requested 2064. Please try again in 12m50.688s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199720, Requested 2040. Please try again in 12m40.32s. Need more tokens? Upgrade to Dev Tier today at https://
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ⚠️  checagem de fatos devolveu a narração cortada demais; mantendo a narração original.
+   🔎 checagem de fatos feita → EUA liberam imagens de OVNIs no Oriente Médio
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199439, Requested 2185. Please try again in 11m41.568s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199438, Requested 2053. Please try again in 10m44.112s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199438, Requested 2127. Please try again in 11m16.08s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199438, Requested 2185. Please try again in 11m41.136s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199437, Requested 2053. Please try again in 10m43.68s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199437, Requested 2161. Please try again in 11m30.336s. Need more tokens? Upgrade to Dev Tier today at https:/
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   🖼️  imagens conferidas com a narração: ['commons:UAP Task Force', 'ia:silver ufo disc moving at high speed in the sky', 'wiki:BBC', 'ia:unidentified flying object maneuvering over desert landscape', 'wiki:United States Department of Defense', 'wiki:Pentagon', 'wiki:BBC', 'ia:aerial footage of unidentified aerial phenomenon over desert', 'ia:fast moving object in the sky over desert', 'ia:dark sky with mysterious glowing light', 'wiki:NASA Jet Propulsion Laboratory', 'ia:computer screen displaying complex data analysis', 'ia:blurred footage of a strange light in the clouds', 'ia:satellite in orbit and drone in sky', 'commons:military pilot cockpit view', 'ia:close up of a dark metallic ship', 'ia:shadowy figure on a hill watching the sky', 'wiki:Washington, D.C.', 'ia:footage of a bright object disappearing into the sun']
+   → EUA liberam imagens de OVNIs no Oriente Médio
+🎙️  Gravando a narração...
+🎬 Baixando clipes (18 temas, 19 cenas)...
+   🔧 convertendo 'clipe_0_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'middle east UAP': DOW-UAP-PR149, Unresolved UAP Report, Middle East, 2023 (1017799).webm
+   🔧 convertendo 'clipe_1_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'middle east UAP': DOW-UAP-PR135, Unresolved UAP Report, Middle East, 2025 (1023397).webm
+   🔧 convertendo 'clipe_3_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'middle east UAP': DOW-UAP-PR136, Unresolved UAP Report, Middle East, 2023 (1017796).webm
+   'United States Department of Defense' (pt) só tem logo/brasão/mapa (Seal_of_the_United_States_Department_of_War_(2025).svg); procurando foto de verdade
+   'United States Department of Defense' (en) só tem logo/brasão/mapa (Seal_of_the_United_States_Department_of_War_(2025).svg); procurando foto de verdade
+   🖼️  foto real do Commons para 'United States Department of Defense': Department of Defense (United States) officials host a virtual meeting of the Ukraine Defense Contact Group on March 26, 2024 - 6.jpg
+   'Pentagon' na Wikipédia (pt) é outra coisa: página de desambiguação da wikimedia
+   'Pentagon' (en) só tem logo/brasão/mapa (5-gon_cyclic_01.svg); procurando foto de verdade
+   🔧 convertendo 'clipe_6_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR121, Unresolved UAP Report, Gulf of Oman, 2021 (1017802).webm
+   🔧 convertendo 'clipe_7_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR122, Unresolved UAP Report, Gulf of Oman, 2021 (1017803).webm
+   🔧 convertendo 'clipe_8_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR118, Unresolved UAP Report, Gulf of Oman, 2021 (1017795).webm
+   🖼️  foto real 10/18: 'NASA Jet Propulsion Laboratory'
+   🔧 convertendo 'clipe_10_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR151, Unresolved UAP Report, Yellow Sea, 2023 (1023408).webm
+   🔧 convertendo 'clipe_11_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR143, Unresolved UAP Report, Yellow Sea, 2023 (1023403).webm
+   🔧 convertendo 'clipe_12_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR144, Unresolved UAP Report, Yellow Sea, 2023 (1023404).webm
+   🖼️  foto real do Commons para 'military pilot cockpit view': F-15E cockpit view from tanker.jpg
+   🔧 convertendo 'clipe_14_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR148, Unresolved UAP Report, East China Sea, 2023 (1023405).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR110, Unresolved UAP Report, Eastern United States, 2020 (1014112).webm
+   🖼️  foto real 17/18: 'Washington, D.C.'
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR114, Unresolved UAP Report, Atlantic Ocean, 2016 (1014121).webm
+   🔧 convertendo 'clipe_100_commons.webm' para um formato comum (tten into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR102, Unresolved UAP Report, East China Sea, 2024 (1014098).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR104, Unresolved UAP Report, Yellow Sea, 2025 (1014101).webm
+   🖼️  18 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de mistério pronta
+   📒 18 fotos/vídeos anotados como usados (total: 353)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2026-12-01_1358_eua-liberam-imagens-de-ovnis-no-oriente/eua-liberam-imagens-de-ovnis-no-oriente.mp4 (0.8 min)
