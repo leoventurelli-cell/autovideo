@@ -1,0 +1,45 @@
+🧠 Escrevendo o roteiro (curto)...
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   ✨ título viral: OVNI da Ilha da Trindade: A FOTO que mudou tudo
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   🖼️  imagens conferidas com a narração: ['commons:UFO Trindade 1958', 'ia:glowing mysterious disc-shaped UFO over ocean at night', 'wiki:Almirante Saldanha', 'ia:silver disc-shaped UFO with bright lights hovering above water', 'wiki:Comando da Marinha (Brasil)', 'wiki:Comando da Marinha (Brasil)', 'wiki:United States Department of Defense', 'wiki:Project Blue Book', 'ia:old newspaper clipping with missing photo', 'ia:archive cabinet opening with light', 'ia:double exposure effect on UFO photograph', 'ia:hand editing old photograph with tools', 'ia:crew members looking at night sky from ship deck', 'ia:locked archive cabinet with red tape', 'ia:questioning silhouette against dark background', 'commons:Marinha 1958 UFO report', 'ia:mysterious foggy island with ghostly lights', 'ia:question mark over navy emblem', 'wiki:Trindade Island']
+   → OVNI da Ilha da Trindade: A FOTO que mudou tudo
+🎙️  Gravando a narração...
+🎬 Baixando clipes (18 temas, 19 cenas)...
+   🎞️  vídeo real do Commons para 'UAP official footage': Western USA 2021 UAP Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'UAP official footage': MiddleEast UAP 20220712 Official Footage from the USG for Public Release.webm
+   🖼️  foto real do Commons para 'Almirante Saldanha': Almirante Saldanha (ship, 1936) book.jpg
+   🎞️  vídeo real do Commons para 'UAP official footage': SouthAsia 1 UAP 20230115 Official Footage from the USG for Public Release.webm
+   🖼️  foto real do Commons para 'Comando da Marinha (Brasil)': Marinha do Brasil - Cerimônia de Posse do Comando da Marinha, no Clube Naval de Brasília - 2023 (52609339609).jpg
+   'United States Department of Defense' (pt) só tem logo/brasão/mapa (Seal_of_the_United_States_Department_of_War_(2025).svg); procurando foto de verdade
+   'United States Department of Defense' (en) só tem logo/brasão/mapa (Seal_of_the_United_States_Department_of_War_(2025).svg); procurando foto de verdade
+   🖼️  foto real do Commons para 'United States Department of Defense': Department of Defense (United States) officials host a virtual meeting of the Ukraine Defense Contact Group on March 26, 2024 - 6.jpg
+   'Project Blue Book' (en) só tem logo/brasão/mapa (Project_Blue_Book,_complete_status_reports.pdf); procurando foto de verdade
+   🖼️  foto real do Commons para 'Project Blue Book': Project Blue Book.png
+   🎞️  vídeo real do Commons para 'UAP official footage': SouthAsia 2 UAP 20230115 Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR035, Unresolved UAP Report, Greece, October 2023 (1006082).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR029, Unresolved UAP Report, United Arab Emirates, June 2024 (1006074).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR149, Unresolved UAP Report, Middle East, 2023 (1017799).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR024, Unresolved UAP Report, Middle East, 2023 (1014100).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR121, Unresolved UAP Report, Gulf of Oman, 2021 (1017802).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR117, Unresolved UAP Report, Gulf of Oman, 2021 (1017793).webm
+   🎨 imagem IA 15/18: 'Marinha 1958 UFO report'
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR122, Unresolved UAP Report, Gulf of Oman, 2021 (1017803).webm
+   🎞️  vídeo real do Commons para 'UAP official footage': DOW-UAP-PR135, Unresolved UAP Report, Middle East, 2025 (1023397).webm
+   🖼️  foto real 18/18: 'Trindade Island'
+   🖼️  18 imagens diferentes
+✂️  Preparando cenas...
+   ⚠️  vídeo clipe_10_commons.org&utm_campaign=imageinfo&utm_content=original não abriu (#0/mp4 @ 0x576361b0a780] Nothing was written into output file, because at least one of its streams received no packets.
+); usando fundo animado
+   ⚠️  vídeo clipe_12_commons.org&utm_campaign=imageinfo&utm_content=original não abriu (#0/mp4 @ 0x61560ed8f780] Nothing was written into output file, because at least one of its streams received no packets.
+); usando fundo animado
+   ⚠️  vídeo clipe_15_commons.org&utm_campaign=imageinfo&utm_content=original não abriu (#0/mp4 @ 0x595201b3a780] Nothing was written into output file, because at least one of its streams received no packets.
+); usando fundo animado
+   ⚠️  vídeo clipe_16_commons.org&utm_campaign=imageinfo&utm_content=original não abriu (#0/mp4 @ 0x611b2cb7d780] Nothing was written into output file, because at least one of its streams received no packets.
+); usando fundo animado
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de mistério pronta
+   📒 17 fotos/vídeos anotados como usados (total: 333)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2026-12-01_1004_ovni-da-ilha-da-trindade-1958/ovni-da-ilha-da-trindade-a-foto-que-mudo.mp4 (1.6 min)
