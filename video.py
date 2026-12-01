@@ -795,7 +795,22 @@ def _preparar_cena(clipe: Path | None, segundos: float, destino: Path, inicio_cl
 
 def _cena_de_video_inteiro(clipe: Path, segundos: float, destino: Path, inicio_clipe: float = 0.0):
     """Vídeo real do Commons (quase sempre deitado): mostra o quadro INTEIRO sobre o próprio vídeo desfocado,
-    sem cortar o objeto filmado."""
+    sem cortar o objeto filmado. Alguns vídeos do Commons (ex.: relatórios de UAP do Pentágono) têm um formato
+    que não aceita repetição em laço: esses são convertidos para um MP4 comum e tentados de novo."""
+    try:
+        _cena_de_video_inteiro_bruto(clipe, segundos, destino, inicio_clipe)
+    except Exception as erro:
+        convertido = clipe.with_name(clipe.stem + "_conv.mp4")
+        if clipe.name.endswith("_conv.mp4"):
+            raise
+        if not convertido.exists():
+            print(f"   🔧 convertendo '{clipe.name}' para um formato comum ({str(erro)[-80:]})")
+            _ffmpeg("-fflags", "+genpts", "-i", clipe, "-map", "0:v:0", "-an", "-vf", f"fps={FPS},format=yuv420p",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", convertido)
+        _cena_de_video_inteiro_bruto(convertido, segundos, destino, inicio_clipe)
+
+
+def _cena_de_video_inteiro_bruto(clipe: Path, segundos: float, destino: Path, inicio_clipe: float = 0.0):
     entrada = ["-stream_loop", "-1"]
     if inicio_clipe > 0:
         inicio_clipe = inicio_clipe % max(duracao(clipe) - 1.0, 1.0)
