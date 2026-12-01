@@ -242,8 +242,8 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         mime = ii.get("mime", "")
         if mime not in VIDEO_MIME + FOTO_MIME or _arquivo_ruim(titulo, busca):
             continue
-        if foto_ja_usada("commons", titulo):
-            continue  # já apareceu em algum vídeo do canal: nunca repete
+        if foto_ja_usada("commons", titulo) or titulo in _NAO_ABREM:
+            continue  # já apareceu em algum vídeo do canal (nunca repete) ou já falhou antes
         if exigir:
             if not all(_tem_palavra(titulo, grupo) for grupo in exigir) or _tem_palavra(titulo, excluir):
                 continue
@@ -272,6 +272,7 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
                 _normalizar_foto(destino)
         except Exception as erro:
             print(f"   ⚠️  '{titulo}' não abriu, procurando outro ({str(erro)[-100:]})")
+            _NAO_ABREM.add(titulo)
             destino.unlink(missing_ok=True)
             continue
         meta = ii.get("extmetadata", {})
@@ -282,6 +283,9 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         print(f"   {'🎞️  vídeo' if video else '🖼️  foto'} real do Commons para '{busca}': {titulo}")
         return destino
     return None
+
+
+_NAO_ABREM: set[str] = set()  # arquivos do Commons que já falharam (não baixa de novo)
 
 
 def _get_commons(url: str, **kw):
@@ -573,7 +577,12 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
                 continue
         if tipo == "wiki":  # nome real sem foto livre: NUNCA desenha com IA (seria um rosto falso de pessoa real)
             clipes[termo] = (_pexels_reserva(valor, usados, pasta / f"clipe_{i}.mp4")
-                             if config.PEXELS_API_KEY and not so_reais else None)
+                             if config.PEXELS_API_KEY and not so_reais and not ovni else None)
+            continue
+        if ovni:  # tema de OVNI: só foto/vídeo REAL (do caso, ou do lugar/pessoa citado); nada de banco ou IA
+            clipes[termo] = _ovni_real(assunto, pasta, i)
+            if not clipes[termo]:
+                print(f"   ⛔ '{termo}': sem foto/vídeo real (tema de OVNI não usa banco de imagem nem IA)")
             continue
         if tipo == "commons":
             tipo = "ia"  # sem foto livre: desenha a cena
@@ -600,7 +609,7 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
             link = _buscar_pexels(termo, usados, exigir_relevancia=True)
             if not link:  # nenhum vídeo mostra de fato a cena: desenha a cena (nunca um vídeo genérico)
                 img = pasta / f"clipe_{i}.jpg"
-                if not ovni and _imagem_ia(f"{termo}, realistic cinematic photo", img, rapido=True):
+                if _imagem_ia(f"{termo}, realistic cinematic photo", img, rapido=True):
                     clipes[termo] = img
                     print(f"   🎨 imagem IA {i + 1}/{len(unicos)}: '{termo}' (sem vídeo que combine)")
                 else:
