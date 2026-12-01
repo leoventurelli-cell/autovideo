@@ -636,19 +636,22 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
     return clipes
 
 
-def _sem_buracos(plano: list[tuple[str, float]], clipes: dict) -> list[tuple[str, float]]:
+def _sem_buracos(plano: list[tuple[str, float]], clipes: dict, sem_repetir: bool = False) -> list[tuple[str, float]]:
     """Cena sem imagem não vira foto repetida nem fundo genérico: o tempo dela vai para a cena anterior
-    (ou a seguinte, se for a primeira)."""
+    (ou a seguinte, se for a primeira). sem_repetir=True (Short): a mesma imagem não volta mais adiante."""
     novo: list[list] = []
     sobra = 0.0
+    vistos: set = set()
     for termo, seg in plano:
-        if clipes.get(termo) is None:
+        repetida = sem_repetir and clipes.get(termo) is not None and clipes.get(termo) in vistos
+        if clipes.get(termo) is None or repetida:
             if novo:
                 novo[-1][1] += seg
             else:
                 sobra += seg
             continue
         novo.append([termo, seg + sobra])
+        vistos.add(clipes.get(termo))
         sobra = 0.0
     return [tuple(c) for c in novo] or plano
 
@@ -1036,7 +1039,7 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
         plano = [("ovni:" + assunto, plano[0][1])] + plano[1:]
     clipes = baixar_clipes([t for t, _ in plano], pasta, so_reais=bool(roteiro.get("so_fotos_reais")), ovni=ovni,
                            assunto=assunto)
-    plano = _sem_buracos(plano, clipes)
+    plano = _sem_buracos(plano, clipes, sem_repetir=formato != "longo")
     if formato != "longo":
         diferentes = _imagens_diferentes(clipes)
         print(f"   🖼️  {diferentes} imagens diferentes")
