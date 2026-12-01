@@ -1,0 +1,77 @@
+🧠 Escrevendo o roteiro (curto)...
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   ✨ título viral: OVNI de Contenda: O CIRCULO LUMINOSO QUE NINGUÉM ENTENDEU
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   🖼️  imagens conferidas com a narração: ['wiki:Contenda', 'ia:bright circular light crossing night sky', 'commons:Gazeta do Sul', 'ia:close-up of mysterious luminous ring', 'wiki:Marcos Silva', 'ia:scientist analyzing photos on computer', 'wiki:Instituto Nacional de Pesquisas Espaciais', 'ia:streetlights reflecting on icy crystals', 'ia:reflected highway headlights on fog', 'ia:lab setup reproducing light ring with lenses', 'ia:thermometer showing -2°C temperature', 'ia:optical halo circles in night sky', 'ia:DSLR camera lens flare effect', 'ia:graphic showing “no UFO” conclusion', 'ia:forum discussion thread', 'ia:question text overlay with options', 'ia:call to action animation', 'wiki:Paraná', 'ia:stars twinkling background']
+   → OVNI de Contenda: O CIRCULO LUMINOSO QUE NINGUÉM ENTENDEU
+🎙️  Gravando a narração...
+🎬 Baixando clipes (19 temas, 19 cenas)...
+   ⛔ 'ovni:OVNI de Contenda: fotos e explicação óptica': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:bright circular light crossing night sky': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   🖼️  foto real do Commons para 'Gazeta do Sul': Fotografia Lavras do Sul RS Gazeta do Povo.jpg
+   ⛔ 'ia:close-up of mysterious luminous ring': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   🖼️  foto real do Commons para 'Marcos Silva': 15.11.2026 - Luiz Inácio Lula da Silva, Bongbong Marcos, Liza Araneta Marcos, and Rosângela Lula da Silva at the 49th ASEAN Summit in Manila, Philippines.jpg
+   ⛔ 'ia:scientist analyzing photos on computer': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   'Instituto Nacional de Pesquisas Espaciais' (pt) só tem logo/brasão/mapa (Inpelogo.png); procurando foto de verdade
+   'Instituto Nacional de Pesquisas Espaciais' (en) só tem logo/brasão/mapa (Inpelogo.png); procurando foto de verdade
+   🖼️  foto real do Commons para 'Instituto Nacional de Pesquisas Espaciais': 07.08.2026 - Visita ao Instituto Nacional de Pesquisas Espaciais – INPE - 55449131826.jpg
+   ⛔ 'ia:streetlights reflecting on icy crystals': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:reflected highway headlights on fog': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:lab setup reproducing light ring with lenses': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:thermometer showing -2°C temperature': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:optical halo circles in night sky': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:DSLR camera lens flare effect': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:graphic showing “no UFO” conclusion': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:forum discussion thread': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:question text overlay with options': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   ⛔ 'ia:call to action animation': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   'Paraná' (pt) só tem logo/brasão/mapa (Bandeira_do_Paraná.svg); procurando foto de verdade
+   'Paraná' na Wikipédia (en) é outra coisa: topics referred to by the same term
+   ⛔ 'ia:stars twinkling background': nenhuma foto real de OVNI que ainda não tenha saído no canal
+   🖼️  3 imagens diferentes
+::warning title=Poucas imagens::Só 3 imagens diferentes (mínimo 6). Tentativa 1/3 com outro tema: Os vídeos oficiais de UAP/OVNI divulgados pelo Pentágono (AARO) e o que cada um mostra (use os vídeos reais)
+🧠 Escrevendo o roteiro (curto)...
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   ✨ título viral: UAP: O mistério que o Pentágono deixou de explicar
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   🖼️  imagens conferidas com a narração: ['ia:blip on military radar screen', 'ia:number 24 on screen', 'wiki:F/A-18 Hornet', 'wiki:California coast', 'ia:spinning disc-shaped UFO', 'ia:eight-second video clip', 'wiki:NASA Headquarters', 'wiki:GoFast (UAP video)', 'ia:infrared glowing object streaking over ocean', 'wiki:All-domain Anomaly Resolution Office', 'wiki:FLIR1 (UAP video)', 'wiki:The Pentagon', 'wiki:Lockheed Martin F-22 Raptor', 'ia:UAP vanishing behind clouds', 'wiki:Lloyd Austin', 'wiki:Lloyd Austin', 'ia:government document classified as UAP', 'wiki:United States Capitol', 'ia:question mark over secretive silhouette']
+   → UAP: O mistério que o Pentágono deixou de explicar
+🎙️  Gravando a narração...
+🎬 Baixando clipes (18 temas, 19 cenas)...
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': Western USA 2021 UAP Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': MiddleEast UAP 20220712 Official Footage from the USG for Public Release.webm
+   🖼️  foto real 3/18: 'F/A-18 Hornet'
+   'California coast' (en) só tem logo/brasão/mapa (Coastal_California_Map.svg); procurando foto de verdade
+   🖼️  foto real do Commons para 'California coast': California Coast (16517258023).jpg
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': SouthAsia 2 UAP 20230115 Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': SouthAsia 1 UAP 20230115 Official Footage from the USG for Public Release.webm
+   🖼️  foto real 7/18: 'NASA Headquarters'
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR026, Unresolved UAP Report, United Arab Emirates, October 2023 (1006063).webm
+   'All-domain Anomaly Resolution Office' (en) só tem logo/brasão/mapa (All-domain_Anomaly_Resolution_Office_AARO_Logo.png); procurando foto de verdade
+   🖼️  foto real 12/18: 'The Pentagon'
+   🖼️  foto real 13/18: 'Lockheed Martin F-22 Raptor'
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR035, Unresolved UAP Report, Greece, October 2023 (1006082).webm
+   🖼️  foto real 15/18: 'Lloyd Austin'
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR029, Unresolved UAP Report, United Arab Emirates, June 2024 (1006074).webm
+   🖼️  foto real 17/18: 'United States Capitol'
+   ⚠️  'DOW-UAP-PR149, Unresolved UAP Report, Middle East, 2023 (1017799).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   ⚠️  'DOW-UAP-PR135, Unresolved UAP Report, Middle East, 2025 (1023397).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR024, Unresolved UAP Report, Middle East, 2023 (1014100).webm
+   ⚠️  'DOW-UAP-PR121, Unresolved UAP Report, Gulf of Oman, 2021 (1017802).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR117, Unresolved UAP Report, Gulf of Oman, 2021 (1017793).webm
+   ⚠️  'DOW-UAP-PR136, Unresolved UAP Report, Middle East, 2023 (1017796).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR116, Unresolved UAP Report, Atlantic Ocean, 2020 (1014124).webm
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR112, Unresolved UAP Report, Eastern United States, 2019 (1014128).webm
+   🖼️  18 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de mistério pronta
+   📒 18 fotos/vídeos anotados como usados (total: 334)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2026-12-01_1036_videos-oficiais-de-uap-divulgados-pelo-p/uap-o-misterio-que-o-pentagono-deixou-de.mp4 (1.3 min)
