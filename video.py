@@ -229,47 +229,74 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         return None  # uma palavra só é vaga demais (ex.: 'Colares' trazia a cidade de Portugal)
     minimo = len(palavras) if len(palavras) <= 2 else -(-len(palavras) // 2)
     try:
-        r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=30, params={
+        r = _get_commons("https://commons.wikimedia.org/w/api.php", params={
             "action": "query", "format": "json", "formatversion": 2, "generator": "search", "gsrnamespace": 6,
             "gsrlimit": 40, "gsrsearch": busca, "prop": "imageinfo",
             "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920}).json()
-        for p in sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
-            ii = (p.get("imageinfo") or [{}])[0]
-            titulo = p.get("title", "")[5:]
-            mime = ii.get("mime", "")
-            if mime not in VIDEO_MIME + FOTO_MIME or _arquivo_ruim(titulo, busca):
+    except Exception as erro:
+        print(f"   Commons sem mídia para '{busca}' ({erro})")
+        return None
+    for p in sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
+        ii = (p.get("imageinfo") or [{}])[0]
+        titulo = p.get("title", "")[5:]
+        mime = ii.get("mime", "")
+        if mime not in VIDEO_MIME + FOTO_MIME or _arquivo_ruim(titulo, busca):
+            continue
+        if foto_ja_usada("commons", titulo):
+            continue  # já apareceu em algum vídeo do canal: nunca repete
+        if exigir:
+            if not all(_tem_palavra(titulo, grupo) for grupo in exigir) or _tem_palavra(titulo, excluir):
                 continue
-            if foto_ja_usada("commons", titulo):
-                continue  # já apareceu em algum vídeo do canal: nunca repete
-            if exigir:
-                if not all(_tem_palavra(titulo, grupo) for grupo in exigir) or _tem_palavra(titulo, excluir):
-                    continue
-            elif sum(w in _sem_acento(titulo) for w in palavras) < minimo:
-                continue  # resultado que não é do assunto
-            video = mime in VIDEO_MIME
-            if video and ii.get("size", 0) > 80_000_000:
-                continue
-            if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
-                continue
-            url = ii["url"] if video else (ii.get("thumburl") or ii["url"])
-            destino = pasta / (f"clipe_{i}_commons{Path(ii['url']).suffix.lower()}" if video else f"clipe_{i}.jpg")
-            with requests.get(url, headers=UA, stream=True, timeout=180) as d:
+        elif sum(w in _sem_acento(titulo) for w in palavras) < minimo:
+            continue  # resultado que não é do assunto
+        video = mime in VIDEO_MIME
+        if video and ii.get("size", 0) > 80_000_000:
+            continue
+        if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
+            continue
+        url = ii["url"] if video else (ii.get("thumburl") or ii["url"])
+        # o endereço às vezes vem com "?utm_source=..." no fim: a extensão é a do arquivo, sem isso
+        extensao = Path(ii["url"].split("?")[0]).suffix.lower() or ".webm"
+        destino = pasta / (f"clipe_{i}_commons{extensao}" if video else f"clipe_{i}.jpg")
+        try:
+            with _get_commons(url, stream=True, timeout=180) as d:
                 d.raise_for_status()
                 with open(destino, "wb") as f:
                     for bloco in d.iter_content(1 << 20):
                         f.write(bloco)
-            if not video:
+            if video:  # testa de verdade: monta 1 segundo de cena; vídeo que não abre é descartado
+                teste = pasta / f"teste_{i}.mp4"
+                _cena_de_video_inteiro(destino, 1.0, teste)
+                teste.unlink(missing_ok=True)
+            else:
                 _normalizar_foto(destino)
-            meta = ii.get("extmetadata", {})
-            autor = _re.sub("<[^>]+>", "", html.unescape(meta.get("Artist", {}).get("value", ""))).strip()
-            licenca = meta.get("LicenseShortName", {}).get("value", "")
-            CREDITOS.append(f"{titulo}: {autor or 'Wikimedia Commons'} ({licenca}, Wikimedia Commons)")
-            reservar_foto("commons", titulo)
-            print(f"   {'🎞️  vídeo' if video else '🖼️  foto'} real do Commons para '{busca}': {titulo}")
-            return destino
-    except Exception as erro:
-        print(f"   Commons sem mídia para '{busca}' ({erro})")
+        except Exception as erro:
+            print(f"   ⚠️  '{titulo}' não abriu, procurando outro ({str(erro)[-100:]})")
+            destino.unlink(missing_ok=True)
+            continue
+        meta = ii.get("extmetadata", {})
+        autor = _re.sub("<[^>]+>", "", html.unescape(meta.get("Artist", {}).get("value", ""))).strip()
+        licenca = meta.get("LicenseShortName", {}).get("value", "")
+        CREDITOS.append(f"{titulo}: {autor or 'Wikimedia Commons'} ({licenca}, Wikimedia Commons)")
+        reservar_foto("commons", titulo)
+        print(f"   {'🎞️  vídeo' if video else '🖼️  foto'} real do Commons para '{busca}': {titulo}")
+        return destino
     return None
+
+
+def _get_commons(url: str, **kw):
+    """Pede ao Wikimedia com calma: se ele disser 'muitos pedidos' (429), espera e tenta de novo."""
+    kw.setdefault("timeout", 30)
+    for espera in (0, 8, 20, 45):
+        if espera:
+            print(f"   ⏳ Wikimedia pediu calma; esperando {espera}s")
+            time.sleep(espera)
+        resp = requests.get(url, headers=UA, **kw)
+        if getattr(resp, "status_code", 200) != 429:
+            return resp
+        resp.close()
+    resp.raise_for_status()
+    return resp
 
 
 # ───────────────────────── fotos já usadas (nunca repetir) ─────────────────────────
@@ -465,16 +492,42 @@ _VAZIAS_CASO = {"caso", "case", "ovni", "ovnis", "ufo", "ufos", "uap", "disco", 
                 "incidente", "incident", "explicacao", "optica", "repetidas", "historia", "verdade", "sabe"}
 
 
-def _ovni_real(assunto: str, pasta: Path, i: int) -> Path | None:
-    """Foto ou vídeo REAL de OVNI que nunca saiu no canal: primeiro do próprio caso narrado
-    (ex.: 'Trindade 1958 UFO'), depois de outros casos reais. Nunca desenho, museu ou banco de imagem."""
+# palavras do roteiro que, nos nomes dos arquivos do Commons, aparecem de outro jeito
+# (os vídeos que o governo americano liberou se chamam "... UAP Official Footage from the USG" / "DOW-UAP-PR...")
+SINONIMOS_CASO = {
+    "pentagono": ("usg", "dow", "dod", "aaro", "unresolved"), "pentagon": ("usg", "dow", "dod", "aaro", "unresolved"),
+    "aaro": ("usg", "dow", "aaro", "unresolved"), "governo": ("usg", "dow"), "eua": ("usg", "dow", "navy"),
+    "americano": ("usg", "dow", "navy"), "americana": ("usg", "dow", "navy"), "marinha": ("navy",),
+    "resolvidos": ("unresolved",), "explicados": ("unresolved",), "liberou": ("usg", "dow", "release"),
+    "divulgados": ("usg", "dow", "release"), "oficiais": ("official", "usg"), "nimitz": ("nimitz", "flir1"),
+}
+_OVNI = {"do_caso": 0}  # quantas fotos/vídeos do PRÓPRIO caso o vídeo em montagem achou
+MIN_OVNI_DO_CASO = int(__import__("os").environ.get("MIN_OVNI_DO_CASO", "3"))
+
+
+def _palavras_do_caso(assunto: str) -> list[str]:
     import re as _re
-    caso = [w for w in _re.findall(r"[a-z0-9]{4,}", _sem_acento(assunto)) if w not in _VAZIAS_CASO][:3]
+    # ano sozinho não conta ("1958" também é o ano de outros casos)
+    caso = [w for w in _re.findall(r"[a-z0-9]{4,}", _sem_acento(assunto)) if w not in _VAZIAS_CASO and not w.isdigit()]
+    extras = [x for w in caso for x in SINONIMOS_CASO.get(w, ())]
+    return list(dict.fromkeys(caso + extras))
+
+
+def _ovni_real(assunto: str, pasta: Path, i: int, so_do_caso: bool = False) -> Path | None:
+    """Foto ou vídeo REAL de OVNI que nunca saiu no canal. Primeiro do próprio caso narrado
+    (ex.: 'Trindade 1958 UFO'); só depois — e só para completar um caso que já tem mídia própria — de outros
+    casos reais. Nunca desenho, museu ou banco de imagem."""
+    caso = _palavras_do_caso(assunto)
     if caso:
-        for busca in (" ".join(caso) + " UFO", " ".join(caso) + " UAP", " ".join(caso) + " OVNI"):
+        principais = " ".join(caso[:3])
+        for busca in dict.fromkeys((principais + " UFO", principais + " UAP", principais + " OVNI",
+                                    "UAP Official Footage USG", "Unresolved UAP Report")):
             achado = _midia_commons(busca, pasta, i, exigir=[OVNI_NO_NOME, caso], excluir=OVNI_NAO_E)
             if achado:
+                _OVNI["do_caso"] += 1
                 return achado
+    if so_do_caso or _OVNI["do_caso"] == 0:
+        return None  # o caso não tem mídia real própria: não tapa com OVNI de outro lugar
     for busca in OVNI_BUSCAS_GERAIS:
         achado = _midia_commons(busca, pasta, i, exigir=[OVNI_NO_NOME], excluir=OVNI_NAO_E)
         if achado:
@@ -547,7 +600,7 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
             link = _buscar_pexels(termo, usados, exigir_relevancia=True)
             if not link:  # nenhum vídeo mostra de fato a cena: desenha a cena (nunca um vídeo genérico)
                 img = pasta / f"clipe_{i}.jpg"
-                if _imagem_ia(f"{termo}, realistic cinematic photo", img, rapido=True):
+                if not ovni and _imagem_ia(f"{termo}, realistic cinematic photo", img, rapido=True):
                     clipes[termo] = img
                     print(f"   🎨 imagem IA {i + 1}/{len(unicos)}: '{termo}' (sem vídeo que combine)")
                 else:
@@ -966,6 +1019,7 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
 
     print(f"🎬 Baixando clipes ({len(set(t for t, _ in plano))} temas, {len(plano)} cenas)...")
     comecar_video()
+    _OVNI["do_caso"] = 0
     texto_todo = " " + " ".join([str(roteiro.get(k, "")) for k in ("titulo", "assunto", "roteiro")]).lower() + " "
     ovni = any(p in texto_todo for p in OVNI_TEMA)
     assunto = str(roteiro.get("assunto") or roteiro.get("titulo") or "")
@@ -979,6 +1033,10 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
         print(f"   🖼️  {diferentes} imagens diferentes")
         if diferentes < MIN_IMAGENS_CURTO and not aceitar_poucas:
             raise PoucasImagens(diferentes)
+        if ovni and _OVNI["do_caso"] < MIN_OVNI_DO_CASO and not aceitar_poucas:
+            print(f"   ⛔ só {_OVNI['do_caso']} fotos/vídeos reais DESTE caso de OVNI (mínimo {MIN_OVNI_DO_CASO}): "
+                  "o resto seria OVNI de outro lugar")
+            raise PoucasImagens(_OVNI["do_caso"])
 
     print("✂️  Preparando cenas...")
     lista = pasta / "cenas.txt"

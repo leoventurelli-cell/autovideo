@@ -1,7 +1,7 @@
 name: Teste (sem publicar)
 
 # Roda só na cópia "fotos-sem-repetir". NADA é publicado e o main não é tocado.
-# Os resultados (vídeos, mosaicos e registros) ficam nos branches teste-resultado-trindade/-contenda.
+# Os resultados (vídeos, mosaicos e registros) ficam nos branches teste-resultado-contenda/-pentagono.
 on:
   push:
     branches: [fotos-sem-repetir]
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [trindade, contenda]
+        caso: [contenda, pentagono]
     env:
       TZ: America/Sao_Paulo
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -59,11 +59,11 @@ jobs:
         run: |
           touch /tmp/marca
           case "${{ matrix.caso }}" in
-            trindade) python main.py --formato curto --sem-publicar \
-                        --tema "O OVNI da Ilha da Trindade (1958): as fotos de Almiro Baraúna tiradas do navio Almirante Saldanha, o que a Marinha disse e a polêmica sobre a autenticidade (use as fotos reais do caso)" ;;
             contenda) # Contenda não tem foto real livre do OVNI: o esperado é ele TROCAR de tema sozinho
                       python main.py --formato curto --sem-publicar \
                         --tema "O OVNI de Contenda, no Paraná: as fotos da formação luminosa e a explicação óptica (use as fotos reais do caso)" ;;
+            pentagono) python main.py --formato curto --sem-publicar \
+                        --tema "Os vídeos de OVNI que o Pentágono liberou e que ninguém conseguiu explicar: os relatórios de UAP não resolvidos (use os vídeos reais liberados pelo governo dos EUA)" ;;
           esac 2>&1 | tee log.txt
 
       - name: Guardar resultado
