@@ -1,0 +1,52 @@
+🧠 Escrevendo o roteiro (curto)...
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   ✨ título viral: OVNI: O DISCO QUE DESAFIOU A FÍSICA NO ATLÂNTICO
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   🖼️  imagens conferidas com a narração: ['ia:military ship with bright unidentified object hovering', 'commons:United States Navy aircraft', 'commons:Gimbal video', 'ia:radar screen showing unidentified object over Atlantic Ocean', 'commons:GoFast video', 'ia:fast moving unidentified object over sea', 'ia:pulsating light captured by infrared camera', 'wiki:USS Nimitz', 'wiki:The Pentagon', 'wiki:Office of the Director of National Intelligence', 'commons:ODNI 2021 report', 'ia:chart showing 38 percent unexplained incidents', 'commons:2022 UAP report', 'ia:unknown phenomena illustration', 'ia:close-up of Gimbal video frame', 'ia:Gimbal UFO turning against wind', 'ia:Gimbal UFO changing direction against wind', 'ia:drone with question mark overlay', 'ia:subscribe button animation']
+   → OVNI: O DISCO QUE DESAFIOU A FÍSICA NO ATLÂNTICO
+🎙️  Gravando a narração...
+🎬 Baixando clipes (19 temas, 19 cenas)...
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': Western USA 2021 UAP Official Footage from the USG for Public Release.webm
+   🖼️  foto real do Commons para 'United States Navy aircraft': Artist's impression of the US Navy aircraft carrier USS United States (CVA-58) in October 1948.jpg
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': MiddleEast UAP 20220712 Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': SouthAsia 1 UAP 20230115 Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'UAP Official Footage USG': SouthAsia 2 UAP 20230115 Official Footage from the USG for Public Release.webm
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR026, Unresolved UAP Report, United Arab Emirates, October 2023 (1006063).webm
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR035, Unresolved UAP Report, Greece, October 2023 (1006082).webm
+   🖼️  foto real 8/19: 'USS Nimitz'
+   🖼️  foto real 9/19: 'The Pentagon'
+   'Office of the Director of National Intelligence' (en) só tem logo/brasão/mapa (Seal_of_the_Office_of_the_Director_of_National_Intelligence.svg); procurando foto de verdade
+   🖼️  foto real do Commons para 'Office of the Director of National Intelligence': Avril Haines speaks at the Office of the Director of National Intelligence in McLean, Virginia on July 18, 2022 - (52224623577) (cropped).jpg
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR029, Unresolved UAP Report, United Arab Emirates, June 2024 (1006074).webm
+   ⚠️  'DOW-UAP-PR149, Unresolved UAP Report, Middle East, 2023 (1017799).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR024, Unresolved UAP Report, Middle East, 2023 (1014100).webm
+   🎞️  vídeo real do Commons para '2022 UAP report': PR-001 Unresolved UAP Report, Africa 2022 (973045).webm
+   ⚠️  'DOW-UAP-PR135, Unresolved UAP Report, Middle East, 2025 (1023397).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   ⚠️  'DOW-UAP-PR121, Unresolved UAP Report, Gulf of Oman, 2021 (1017802).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR117, Unresolved UAP Report, Gulf of Oman, 2021 (1017793).webm
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR116, Unresolved UAP Report, Atlantic Ocean, 2020 (1014124).webm
+   ⚠️  'DOW-UAP-PR136, Unresolved UAP Report, Middle East, 2023 (1017796).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR112, Unresolved UAP Report, Eastern United States, 2019 (1014128).webm
+   ⚠️  'DOW-UAP-PR122, Unresolved UAP Report, Gulf of Oman, 2021 (1017803).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR111, Unresolved UAP Report, Eastern United States, 2020 (1014114).webm
+   ⚠️  'DOW-UAP-PR118, Unresolved UAP Report, Gulf of Oman, 2021 (1017795).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   ⚠️  'DOW-UAP-PR143, Unresolved UAP Report, Yellow Sea, 2023 (1023403).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': DOW-UAP-PR150, Unresolved UAP Report, Yellow Sea, 2023 (1023406).webm
+   ⚠️  'DOW-UAP-PR151, Unresolved UAP Report, Yellow Sea, 2023 (1023408).webm' não abriu, procurando outro (780] Nothing was written into output file, because at least one of its streams received no packets.
+)
+   🎞️  vídeo real do Commons para 'Unresolved UAP Report': LLE-UAP-PR003, Unresolved UAP Report, Colorado, October 2023 (1023414).webm
+   🖼️  19 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de mistério pronta
+   📒 19 fotos/vídeos anotados como usados (total: 335)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2026-12-01_1035_videos-do-pentagono-sobre-ovnis-nao-expl/ovni-o-disco-que-desafiou-a-fisica-no-at.mp4 (1.1 min)
