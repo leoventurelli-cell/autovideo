@@ -193,6 +193,12 @@ def _curiosidade() -> bool:
 
 
 # temas com muitas fotos reais, usados quando o Short do dia sai com poucas imagens diferentes
+# se o tema era de OVNI, tenta antes outros casos de OVNI que tenham mídia real (o registro de fotos usadas
+# garante que não volta nenhuma foto/vídeo que já saiu no canal)
+TEMAS_RESERVA_OVNI = [
+    "Os vídeos oficiais de UAP/OVNI divulgados pelo Pentágono (AARO) e o que cada um mostra (use os vídeos reais)",
+    "Casos de OVNI fotografados por militares e pilotos, com as fotos reais de cada caso",
+]
 TEMAS_RESERVA = [
     "Criaturas reais do fundo do mar que parecem de outro planeta (use fotos reais desses animais)",
     "Animais reais com habilidades inacreditáveis, comprovadas pela ciência (use fotos reais)",
@@ -402,12 +408,17 @@ def main():
     except video.PoucasImagens as erro:
         melhor = erro
         # Short do horário automático: nunca fica sem vídeo. Troca para um tema com boas fotos reais
-        # e tenta de novo (até 2 vezes); se nada der certo, publica a melhor versão e avisa.
-        if (_automatico() or os.getenv("TESTE_RESERVA") == "sim") and not _alta() and not args.tema:
+        # e tenta de novo (até 3 vezes); se nada der certo, publica a melhor versão e avisa.
+        # Vale também para tema pedido à mão: sem fotos reais novas que combinem, troca de tema em vez de
+        # tapar buraco com imagem genérica ou repetida.
+        if not _alta():
             reservas = [t for t in TEMAS_RESERVA]
             random.shuffle(reservas)
-            for n, reserva in enumerate(reservas[:2], 1):
-                print(f"::warning title=Poucas imagens::{erro} Tentativa {n}/2 com outro tema: {reserva}")
+            texto = " " + " ".join(str(erro.r.get(k, "")) for k in ("titulo", "assunto")).lower() + " "
+            if any(p in texto for p in video.OVNI_TEMA):
+                reservas = TEMAS_RESERVA_OVNI + reservas
+            for n, reserva in enumerate(reservas[:3], 1):
+                print(f"::warning title=Poucas imagens::{erro} Tentativa {n}/3 com outro tema: {reserva}")
                 try:
                     r, pasta, final, inicios, tendencia = produzir(reserva, None)
                     melhor = None
@@ -427,6 +438,7 @@ def main():
         r["descricao"] = f"{r.get('descricao', '').strip()}\n\n📷 Fotos (Wikimedia Commons):\n{creditos}"
     destino = pasta / f"{_slug(r['titulo'])}.mp4"
     final.rename(destino)
+    video.registrar_fotos_usadas()  # nenhuma foto/vídeo deste vídeo volta a aparecer no canal
     segundos = video.duracao(destino)
     print(f"✅ Vídeo pronto: {destino} ({segundos / 60:.1f} min)")
 
