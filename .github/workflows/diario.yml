@@ -230,7 +230,7 @@ jobs:
         run: |
           git config user.name "autovideo-bot"
           git config user.email "autovideo-bot@users.noreply.github.com"
-          for f in historico.json temas.txt docs/videos.json docs/radar.json docs/config.json docs/sugestoes.json tiktok.token youtube.token; do
+          for f in historico.json fotos_usadas.json temas.txt docs/videos.json docs/radar.json docs/config.json docs/sugestoes.json tiktok.token youtube.token; do
             [ -e "$f" ] && git add "$f"
           done
           [ -d docs/tiktok ] && git add -A docs/tiktok  # cópias leves dos Shorts para o celular

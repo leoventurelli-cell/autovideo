@@ -1,0 +1,85 @@
+name: Teste (sem publicar)
+
+# Roda só na cópia "fotos-sem-repetir". NADA é publicado e o main não é tocado.
+# Os resultados (vídeos, mosaicos e registros) ficam nos branches teste-resultado-contenda/-pentagono.
+on:
+  push:
+    branches: [fotos-sem-repetir]
+    paths-ignore: ["teste_saida/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teste-fotos
+  cancel-in-progress: true
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        caso: [contenda, pentagono]
+    env:
+      TZ: America/Sao_Paulo
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      NICHO: ${{ vars.NICHO }}
+      CANAL: ${{ vars.CANAL }}
+      VOZ: ${{ vars.VOZ }}
+      PUBLICAR_YOUTUBE: "nao"
+      PUBLICAR_TIKTOK: "nao"
+      FORMATO: curto
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar FFmpeg
+        timeout-minutes: 10
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          mkdir -p fontes
+          [ -f fontes/Poppins-Bold.ttf ] || curl -sSL -o fontes/Poppins-Bold.ttf \
+            https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Rodar o teste
+        run: |
+          touch /tmp/marca
+          case "${{ matrix.caso }}" in
+            contenda) # Contenda não tem foto real livre do OVNI: o esperado é ele TROCAR de tema sozinho
+                      python main.py --formato curto --sem-publicar \
+                        --tema "O OVNI de Contenda, no Paraná: as fotos da formação luminosa e a explicação óptica (use as fotos reais do caso)" ;;
+            pentagono) python main.py --formato curto --sem-publicar \
+                        --tema "Os vídeos de OVNI que o Pentágono liberou e que ninguém conseguiu explicar: os relatórios de UAP não resolvidos (use os vídeos reais liberados pelo governo dos EUA)" ;;
+          esac 2>&1 | tee log.txt
+
+      - name: Guardar resultado
+        if: always()
+        run: |
+          C=${{ matrix.caso }}
+          mkdir -p teste_saida
+          cp log.txt "teste_saida/registro_$C.txt" 2>/dev/null || true
+          cp fotos_usadas.json "teste_saida/fotos_usadas_$C.json" 2>/dev/null || true
+          MP4=$(find saida -name "*.mp4" -newer /tmp/marca ! -name "*-short.mp4" -printf "%T@ %p\n" 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)
+          if [ -n "$MP4" ]; then
+            ffmpeg -y -loglevel error -i "$MP4" -c copy "teste_saida/short_$C.mp4"
+            ffmpeg -y -loglevel error -i "$MP4" -vf "fps=1/2,scale=216:-1,tile=6x5:padding=4" -frames:v 1 "teste_saida/mosaico_$C.jpg"
+          fi
+          # cada teste guarda o resultado num branch só dele (teste-resultado-ovni, -reserva, -radar)
+          cd teste_saida
+          git init -q -b r && git add -A
+          git -c user.name=autovideo-bot -c user.email=autovideo-bot@users.noreply.github.com commit -qm "resultado do teste ($C)"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/teste-resultado-$C

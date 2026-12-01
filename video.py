@@ -73,7 +73,8 @@ def _buscar_pexels(termo: str, ja_usados: set, exigir_relevancia: bool = False) 
         timeout=30,
     )
     r.raise_for_status()
-    videos = [v for v in r.json().get("videos", []) if v["id"] not in ja_usados and v["duration"] >= 4]
+    videos = [v for v in r.json().get("videos", []) if v["id"] not in ja_usados and v["duration"] >= 4
+              and not foto_ja_usada("pexels", v["id"])]  # nunca repete um vídeo que já saiu no canal
     if not videos:
         return None
     # escolhe pelo que o vídeo REALMENTE mostra (a descrição vem no endereço do Pexels),
@@ -100,6 +101,7 @@ def _buscar_pexels(termo: str, ja_usados: set, exigir_relevancia: bool = False) 
         return None  # nenhum vídeo mostra de fato o que a cena pede
     escolhido = random.choice(melhores) if nota(melhores[0]) == nota(melhores[-1]) else melhores[0]
     ja_usados.add(escolhido["id"])
+    reservar_foto("pexels", escolhido["id"])
     deitado = P["orientacao"] == "landscape"
     arquivos = [f for f in escolhido["video_files"] if f.get("height") and f.get("width")
                 and ((f["width"] >= f["height"]) == deitado)]
@@ -112,18 +114,21 @@ def _buscar_pexels(termo: str, ja_usados: set, exigir_relevancia: bool = False) 
 IMAGINARIOS = (" alien", "ufo", "spaceship", "space ship", "spacecraft", "flying saucer", "extraterrestrial",
                "creature", "monster", "ghost", "humanoid", " et ", "mothership", "abduction", "cryptid",
                "haunted", "apparition", "spirit ", "shadow figure", "poltergeist", "demon", "possessed", "phantom")
-# OVNI/UAP: mídia REAL e famosa no Wikimedia Commons (domínio público na maioria), usada quando o roteiro
-# é sobre OVNI e faltam imagens — o público quer VER a nave/luz, não a marina ou o velejador.
-# Conferido no Commons em 22/11/2026: cada busca abaixo encontra o arquivo indicado (o 1º abre o vídeo).
-OVNI_REAIS = ("Gimbal UAP",                    # vídeo Gimbal, Marinha dos EUA (2015)
-              "Go Fast UAP Footage",           # vídeo GoFast, Marinha dos EUA (2015)
-              "FLIR1 UAP",                     # vídeo FLIR1 / Tic Tac, USS Nimitz (2004)
-              "Tic Tac UFO Nimitz",            # ilustração do Tic Tac, USS Nimitz (2004)
-              "Paul Trent UFO McMinnville",    # foto de McMinnville, Oregon (1950)
-              "McMinnville UFO",               # 2ª versão da foto de McMinnville
-              "Supposed UFO Passaic",          # foto de Passaic, Nova Jersey (1952)
-              "UFO Muszyna 1958",              # foto de Muszyna, Polônia (1958)
-              "fotógrafo revelou filme 1958")  # jornal O Globo de 1958 sobre as fotos da Ilha da Trindade
+# OVNI/UAP: em vez de uma lista fixa (que fazia todo vídeo de OVNI repetir as mesmas fotos), o programa
+# PROCURA no Wikimedia Commons fotos/vídeos reais de OVNI — primeiro do próprio caso narrado, depois de
+# outros casos — e só usa o que nunca apareceu em nenhum vídeo do canal (fotos_usadas.json).
+# Se não achar o suficiente, NÃO completa com imagem genérica: o Short troca de tema (main.py).
+OVNI_NO_NOME = ("ufo", "ufos", "uap", "uaps", "ovni", "ovnis", "flying saucer", "disco voador", "unidentified flying", "unidentified aerial",
+                "unidentified anomalous", "objeto voador")
+# arquivos com "UFO" no nome que NÃO são OVNI de verdade (museu, festa, prédio apelidado de UFO, desenho...)
+OVNI_NAO_E = ("museum", "museu", "festival", "bridge", "restaurant", "toy", "costume", "parade", "statue",
+              "sculpture", "mural", "building", "hotel", "store", "shop", "sign", "poster", "cartoon", "drawing",
+              "illustration", "ilustracao", "artwork", "painting", "comic", "replica", "model", "landing pad",
+              "parody", "fake", "logo", "cosplay", "graffiti", "tower", "house", "catcher", "conference", "book",
+              "cover", "magazine", "stamp", "sticker", "t-shirt", "game", "lamp", "car", "nebula", "galaxy")
+OVNI_BUSCAS_GERAIS = ("UAP official footage", "Unresolved UAP Report", "UAP video", "UFO photograph",
+                      "UFO sighting photo", "unidentified flying object photograph", "flying saucer photograph",
+                      "OVNI fotografia")
 OVNI_TEMA = (" ovni", "ufo", " uap", "disco voador", "extraterr", " alien", " nave ", "luzes misteriosas")
 MIN_IMAGENS_CURTO = int(__import__("os").environ.get("MIN_IMAGENS", "6"))  # menos que isso: troca de tema
 
@@ -204,62 +209,155 @@ def _sem_acento(t: str) -> str:
     return "".join(c for c in t if not unicodedata.combining(c))
 
 
-def _midia_commons(busca: str, pasta: Path, i: int) -> Path | None:
+def _tem_palavra(texto: str, palavras) -> bool:
+    """Alguma das palavras/expressões aparece como palavra inteira no texto (sem acento, minúsculo)."""
+    import re as _re
+    t = " " + _re.sub(r"[^a-z0-9]+", " ", _sem_acento(texto)) + " "
+    return any(f" {_sem_acento(p).strip()} " in t for p in palavras)
+
+
+def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
+                   excluir: tuple = ()) -> Path | None:
     """Procura no Wikimedia Commons a FOTO ou o VÍDEO real do que a narração cita (ex.: o vídeo 'Gimbal'
-    da Marinha americana, o prédio do Pentágono). O nome do arquivo precisa ter as palavras da busca."""
+    da Marinha americana, o prédio do Pentágono). O nome do arquivo precisa ter as palavras da busca.
+    exigir: lista de grupos de palavras; o nome do arquivo precisa ter ao menos uma de CADA grupo
+    (substitui a regra das palavras da busca). Nunca devolve um arquivo já usado em outro vídeo."""
     import html
     import re as _re
     palavras = [p for p in _re.findall(r"\w{3,}", _sem_acento(busca)) if p not in _VAZIAS_BUSCA]
-    if len(palavras) < 2:
+    if len(palavras) < 2 and not exigir:
         return None  # uma palavra só é vaga demais (ex.: 'Colares' trazia a cidade de Portugal)
     minimo = len(palavras) if len(palavras) <= 2 else -(-len(palavras) // 2)
     try:
-        r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=30, params={
+        r = _get_commons("https://commons.wikimedia.org/w/api.php", params={
             "action": "query", "format": "json", "formatversion": 2, "generator": "search", "gsrnamespace": 6,
-            "gsrlimit": 15, "gsrsearch": busca, "prop": "imageinfo",
+            "gsrlimit": 40, "gsrsearch": busca, "prop": "imageinfo",
             "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920}).json()
-        for p in sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
-            ii = (p.get("imageinfo") or [{}])[0]
-            titulo = p.get("title", "")[5:]
-            mime = ii.get("mime", "")
-            if mime not in VIDEO_MIME + FOTO_MIME or _arquivo_ruim(titulo, busca):
+    except Exception as erro:
+        print(f"   Commons sem mídia para '{busca}' ({erro})")
+        return None
+    for p in sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
+        ii = (p.get("imageinfo") or [{}])[0]
+        titulo = p.get("title", "")[5:]
+        mime = ii.get("mime", "")
+        if mime not in VIDEO_MIME + FOTO_MIME or _arquivo_ruim(titulo, busca):
+            continue
+        if foto_ja_usada("commons", titulo) or titulo in _NAO_ABREM:
+            continue  # já apareceu em algum vídeo do canal (nunca repete) ou já falhou antes
+        if exigir:
+            if not all(_tem_palavra(titulo, grupo) for grupo in exigir) or _tem_palavra(titulo, excluir):
                 continue
-            if sum(w in _sem_acento(titulo) for w in palavras) < minimo:
-                continue  # resultado que não é do assunto
-            video = mime in VIDEO_MIME
-            if video and ii.get("size", 0) > 80_000_000:
-                continue
-            if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
-                continue
-            url = ii["url"] if video else (ii.get("thumburl") or ii["url"])
-            destino = pasta / (f"clipe_{i}_commons{Path(ii['url']).suffix.lower()}" if video else f"clipe_{i}.jpg")
-            with requests.get(url, headers=UA, stream=True, timeout=180) as d:
+        elif sum(w in _sem_acento(titulo) for w in palavras) < minimo:
+            continue  # resultado que não é do assunto
+        video = mime in VIDEO_MIME
+        if video and ii.get("size", 0) > 80_000_000:
+            continue
+        if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
+            continue
+        url = ii["url"] if video else (ii.get("thumburl") or ii["url"])
+        # o endereço às vezes vem com "?utm_source=..." no fim: a extensão é a do arquivo, sem isso
+        extensao = Path(ii["url"].split("?")[0]).suffix.lower() or ".webm"
+        destino = pasta / (f"clipe_{i}_commons{extensao}" if video else f"clipe_{i}.jpg")
+        try:
+            with _get_commons(url, stream=True, timeout=180) as d:
                 d.raise_for_status()
                 with open(destino, "wb") as f:
                     for bloco in d.iter_content(1 << 20):
                         f.write(bloco)
-            if not video:
+            if video:  # testa de verdade: monta 1 segundo de cena; vídeo que não abre é descartado
+                teste = pasta / f"teste_{i}.mp4"
+                _cena_de_video_inteiro(destino, 1.0, teste)
+                teste.unlink(missing_ok=True)
+            else:
                 _normalizar_foto(destino)
-            meta = ii.get("extmetadata", {})
-            autor = _re.sub("<[^>]+>", "", html.unescape(meta.get("Artist", {}).get("value", ""))).strip()
-            licenca = meta.get("LicenseShortName", {}).get("value", "")
-            CREDITOS.append(f"{titulo}: {autor or 'Wikimedia Commons'} ({licenca}, Wikimedia Commons)")
-            print(f"   {'🎞️  vídeo' if video else '🖼️  foto'} real do Commons para '{busca}': {titulo}")
-            return destino
-    except Exception as erro:
-        print(f"   Commons sem mídia para '{busca}' ({erro})")
+        except Exception as erro:
+            print(f"   ⚠️  '{titulo}' não abriu, procurando outro ({str(erro)[-100:]})")
+            _NAO_ABREM.add(titulo)
+            destino.unlink(missing_ok=True)
+            continue
+        meta = ii.get("extmetadata", {})
+        autor = _re.sub("<[^>]+>", "", html.unescape(meta.get("Artist", {}).get("value", ""))).strip()
+        licenca = meta.get("LicenseShortName", {}).get("value", "")
+        CREDITOS.append(f"{titulo}: {autor or 'Wikimedia Commons'} ({licenca}, Wikimedia Commons)")
+        reservar_foto("commons", titulo)
+        print(f"   {'🎞️  vídeo' if video else '🖼️  foto'} real do Commons para '{busca}': {titulo}")
+        return destino
     return None
 
 
+_NAO_ABREM: set[str] = set()  # arquivos do Commons que já falharam (não baixa de novo)
+
+
+def _get_commons(url: str, **kw):
+    """Pede ao Wikimedia com calma: se ele disser 'muitos pedidos' (429), espera e tenta de novo."""
+    kw.setdefault("timeout", 30)
+    for espera in (0, 8, 20, 45):
+        if espera:
+            print(f"   ⏳ Wikimedia pediu calma; esperando {espera}s")
+            time.sleep(espera)
+        resp = requests.get(url, headers=UA, **kw)
+        if getattr(resp, "status_code", 200) != 429:
+            return resp
+        resp.close()
+    resp.raise_for_status()
+    return resp
+
+
+# ───────────────────────── fotos já usadas (nunca repetir) ─────────────────────────
+# Toda foto/vídeo real usado (Wikimedia Commons, Wikipédia e banco de vídeo Pexels) fica anotado em
+# fotos_usadas.json, que o GitHub salva depois de cada vídeo. Uma mídia anotada NUNCA volta a aparecer
+# em nenhum vídeo do canal. (Imagens desenhadas por IA são sempre novas, por isso não entram.)
 FOTOS_USADAS = Path(__file__).with_name("fotos_usadas.json")
-_USADAS_NESTE_VIDEO: set[str] = set()
+_REGISTRO: set[str] | None = None        # o que já saiu em vídeos anteriores
+_USADAS_NESTE_VIDEO: set[str] = set()    # o que o vídeo em montagem já pegou
 
 
-def _fotos_usadas() -> dict:
-    try:
-        return json.loads(FOTOS_USADAS.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+def _chave_foto(origem: str, ident) -> str:
+    """'commons:paul trent ufo mcminnville.jpg', 'pexels:12345' (sem 'File:', sem _ e sem acento)."""
+    ident = str(ident).strip()
+    if ident.lower().startswith(("file:", "arquivo:")):
+        ident = ident.split(":", 1)[1]
+    origem = "commons" if origem in ("wiki", "wikipedia") else origem
+    return f"{origem}:{' '.join(_sem_acento(ident).replace('_', ' ').split())}"
+
+
+def _registro() -> set[str]:
+    global _REGISTRO
+    if _REGISTRO is None:
+        try:
+            dados = json.loads(FOTOS_USADAS.read_text(encoding="utf-8"))
+            _REGISTRO = set(dados.get("usadas", [])) if isinstance(dados, dict) else set()
+        except Exception:
+            _REGISTRO = set()
+    return _REGISTRO
+
+
+def foto_ja_usada(origem: str, ident) -> bool:
+    chave = _chave_foto(origem, ident)
+    return chave in _registro() or chave in _USADAS_NESTE_VIDEO
+
+
+def reservar_foto(origem: str, ident):
+    _USADAS_NESTE_VIDEO.add(_chave_foto(origem, ident))
+
+
+def comecar_video():
+    """Esquece o que uma tentativa anterior (que não virou vídeo) tinha pegado."""
+    _USADAS_NESTE_VIDEO.clear()
+
+
+def registrar_fotos_usadas():
+    """Chamado quando o vídeo fica pronto: anota de vez as mídias dele em fotos_usadas.json."""
+    novas = _USADAS_NESTE_VIDEO - _registro()
+    if not novas:
+        return
+    _registro().update(novas)
+    FOTOS_USADAS.write_text(json.dumps({
+        "explicacao": "Fotos e vídeos que já apareceram em algum vídeo do canal. O AutoVídeo nunca usa de novo "
+                      "nada desta lista. Para liberar uma foto, apague a linha dela.",
+        "usadas": sorted(_registro())}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"   📒 {len(novas)} fotos/vídeos anotados como usados (total: {len(_registro())})")
+    _USADAS_NESTE_VIDEO.clear()
 
 
 def _candidatas_pessoa(nome: str) -> list[str]:
@@ -292,27 +390,18 @@ def _candidatas_pessoa(nome: str) -> list[str]:
     return achadas
 
 
-def _escolher_foto_pessoa(nome: str, oficial: str) -> str:
-    """Escolhe, entre o retrato da Wikipédia e outras fotos reais da pessoa, a que foi usada há mais tempo
-    (nunca a mesma duas vezes no mesmo vídeo). Guarda a escolha em fotos_usadas.json."""
-    usadas = _fotos_usadas()
-    historico = usadas.get(nome, [])
-    candidatas = list(dict.fromkeys(_candidatas_pessoa(nome)[:11] + [oficial]))  # retrato oficial por último
-    livres = [c for c in candidatas if c not in _USADAS_NESTE_VIDEO]
-    if not livres:
-        return oficial
-    # nunca usada primeiro (na ordem de relevância); depois a usada há mais tempo
-    escolha = min(livres, key=lambda c: (historico.index(c) - len(historico)) if c in historico else -10_000 + candidatas.index(c))
-    _USADAS_NESTE_VIDEO.add(escolha)
-    historico = [h for h in historico if h != escolha] + [escolha]
-    usadas[nome] = historico[-30:]
-    try:
-        FOTOS_USADAS.write_text(json.dumps(usadas, ensure_ascii=False, indent=1), encoding="utf-8")
-    except Exception:
-        pass
-    if escolha != oficial:
-        print(f"   🔄 '{nome}': usando outra foto real ({escolha}) em vez do retrato de sempre")
-    return escolha
+def _escolher_foto_pessoa(nome: str, oficial: str) -> str | None:
+    """Escolhe, entre o retrato da Wikipédia e outras fotos reais da pessoa, uma que NUNCA apareceu em
+    nenhum vídeo. Se todas já foram usadas, devolve None (a cena fica sem foto; nada de repetir)."""
+    candidatas = list(dict.fromkeys([oficial] + _candidatas_pessoa(nome)[:20]))
+    for c in candidatas:
+        if not foto_ja_usada("commons", c):
+            reservar_foto("commons", c)
+            if c != oficial:
+                print(f"   🔄 '{nome}': foto real ainda não usada ({c})")
+            return c
+    print(f"   ⛔ '{nome}': todas as fotos reais encontradas já apareceram em outros vídeos")
+    return None
 
 
 def _foto_wikimedia(nome: str, destino: Path) -> bool:
@@ -341,8 +430,15 @@ def _foto_wikimedia(nome: str, destino: Path) -> bool:
             if _arquivo_ruim(arquivo, pedido):
                 print(f"   '{nome}' ({lingua}) só tem logo/brasão/mapa ({arquivo}); procurando foto de verdade")
                 continue
-            if pessoa:  # não repetir sempre o mesmo retrato oficial: alterna entre fotos reais da pessoa
+            if pessoa:  # nunca repete foto: pega uma foto real da pessoa que ainda não saiu em vídeo
                 arquivo = _escolher_foto_pessoa(nome, arquivo)
+                if not arquivo:
+                    return False
+            elif foto_ja_usada("commons", arquivo):
+                print(f"   '{nome}' ({lingua}): a foto da Wikipédia já saiu em outro vídeo; procurando outra")
+                continue
+            else:
+                reservar_foto("commons", arquivo)
             info = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=30, params={
                 "action": "query", "titles": f"File:{arquivo}", "prop": "imageinfo",
                 "iiprop": "url|extmetadata", "iiurlwidth": 1920, "format": "json"}).json()
@@ -394,22 +490,80 @@ def _pexels_reserva(descricao: str, usados: set, destino: Path) -> Path | None:
     return None
 
 
-def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: bool = False) -> dict[str, Path | None]:
+_VAZIAS_CASO = {"caso", "case", "ovni", "ovnis", "ufo", "ufos", "uap", "disco", "voador", "voadores", "objeto",
+                "misterio", "misterioso", "misteriosa", "luzes", "luz", "sobre", "como", "que", "para", "por",
+                "uma", "the", "and", "foto", "fotos", "video", "videos", "real", "reais", "avistamento", "sighting",
+                "incidente", "incident", "explicacao", "optica", "repetidas", "historia", "verdade", "sabe"}
+
+
+# palavras do roteiro que, nos nomes dos arquivos do Commons, aparecem de outro jeito
+# (os vídeos que o governo americano liberou se chamam "... UAP Official Footage from the USG" / "DOW-UAP-PR...")
+SINONIMOS_CASO = {
+    "pentagono": ("usg", "dow", "dod", "aaro", "unresolved"), "pentagon": ("usg", "dow", "dod", "aaro", "unresolved"),
+    "aaro": ("usg", "dow", "aaro", "unresolved"), "governo": ("usg", "dow"), "eua": ("usg", "dow", "navy"),
+    "americano": ("usg", "dow", "navy"), "americana": ("usg", "dow", "navy"), "marinha": ("navy",),
+    "resolvidos": ("unresolved",), "explicados": ("unresolved",), "liberou": ("usg", "dow", "release"),
+    "divulgados": ("usg", "dow", "release"), "oficiais": ("official", "usg"), "nimitz": ("nimitz", "flir1"),
+}
+_OVNI = {"do_caso": 0}  # quantas fotos/vídeos do PRÓPRIO caso o vídeo em montagem achou
+MIN_OVNI_DO_CASO = int(__import__("os").environ.get("MIN_OVNI_DO_CASO", "3"))
+
+
+def _palavras_do_caso(assunto: str) -> list[str]:
+    import re as _re
+    # ano sozinho não conta ("1958" também é o ano de outros casos)
+    caso = [w for w in _re.findall(r"[a-z0-9]{4,}", _sem_acento(assunto)) if w not in _VAZIAS_CASO and not w.isdigit()]
+    extras = [x for w in caso for x in SINONIMOS_CASO.get(w, ())]
+    return list(dict.fromkeys(caso + extras))
+
+
+def _ovni_real(assunto: str, pasta: Path, i: int, so_do_caso: bool = False) -> Path | None:
+    """Foto ou vídeo REAL de OVNI que nunca saiu no canal. Primeiro do próprio caso narrado
+    (ex.: 'Trindade 1958 UFO'); só depois — e só para completar um caso que já tem mídia própria — de outros
+    casos reais. Nunca desenho, museu ou banco de imagem."""
+    caso = _palavras_do_caso(assunto)
+    if caso:
+        principais = " ".join(caso[:3])
+        for busca in dict.fromkeys((principais + " UFO", principais + " UAP", principais + " OVNI",
+                                    "UAP Official Footage USG", "Unresolved UAP Report")):
+            achado = _midia_commons(busca, pasta, i, exigir=[OVNI_NO_NOME, caso], excluir=OVNI_NAO_E)
+            if achado:
+                _OVNI["do_caso"] += 1
+                return achado
+    if so_do_caso or _OVNI["do_caso"] == 0:
+        return None  # o caso não tem mídia real própria: não tapa com OVNI de outro lugar
+    for busca in OVNI_BUSCAS_GERAIS:
+        achado = _midia_commons(busca, pasta, i, exigir=[OVNI_NO_NOME], excluir=OVNI_NAO_E)
+        if achado:
+            return achado
+    return None
+
+
+def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: bool = False,
+                  assunto: str = "") -> dict[str, Path | None]:
     """Uma mídia por termo (sem repetir termos):
        'wiki:Nome'  → foto real da Wikimedia (pessoas, lugares, objetos famosos)
        'ia:cena'    → imagem gerada por IA (ET, nave, criaturas, cenas imaginadas)
-       outro termo  → vídeo do Pexels; se nada combinar, imagem de IA da mesma cena.
-    Termo sem nada vira None (fundo animado).
-    so_reais=True (notícia): só fotos reais da Wikimedia; o resto repete uma delas
-    (nada de banco de vídeo genérico, que mostrava bandeira e urna de outro país)."""
+       'ovni:caso'  → foto/vídeo REAL de OVNI (do caso, ou de outro caso real)
+       outro termo  → vídeo do Pexels que mostre a cena; se nada combinar, imagem de IA da mesma cena.
+    Nenhuma foto/vídeo real que já saiu em outro vídeo do canal é usado de novo (fotos_usadas.json).
+    Termo sem mídia fica None: a montagem estica a cena vizinha e, se faltar muita imagem, o Short troca de
+    tema (nada de foto genérica ou repetida para tapar buraco).
+    so_reais=True (notícia): só fotos reais da Wikimedia.
+    ovni=True: cenas imaginadas (nave, ET) viram foto/vídeo REAL de OVNI; nunca desenho de IA."""
     unicos = list(dict.fromkeys(cenas))
     usados, clipes = set(), {}
-    reais_ovni = list(OVNI_REAIS[1:]) if ovni else []  # o 1º já abre o vídeo: não repete
     for i, termo in enumerate(unicos):
-        tipo, _, valor = termo.partition(":") if termo.split(":", 1)[0] in ("wiki", "ia", "commons") else ("", "", termo)
+        prefixo = termo.split(":", 1)[0]
+        tipo, _, valor = termo.partition(":") if prefixo in ("wiki", "ia", "commons", "ovni") else ("", "", termo)
         valor = valor.strip()
         if not tipo and any(p in f" {termo.lower()} " for p in IMAGINARIOS):
-            tipo = "ia"  # banco de vídeo não tem ET/nave de verdade: desenha a cena
+            tipo = "ia"  # banco de vídeo não tem ET/nave de verdade: desenha a cena (ou, se for OVNI, foto real)
+        if tipo == "ovni" or (tipo == "ia" and ovni):
+            clipes[termo] = _ovni_real(valor if tipo == "ovni" else assunto, pasta, i)
+            if not clipes[termo]:
+                print(f"   ⛔ '{termo}': nenhuma foto real de OVNI que ainda não tenha saído no canal")
+            continue
         if tipo == "wiki":
             foto = pasta / f"clipe_{i}.jpg"
             if _foto_wikimedia(valor, foto):
@@ -423,21 +577,19 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
                 continue
         if tipo == "wiki":  # nome real sem foto livre: NUNCA desenha com IA (seria um rosto falso de pessoa real)
             clipes[termo] = (_pexels_reserva(valor, usados, pasta / f"clipe_{i}.mp4")
-                             if config.PEXELS_API_KEY and not so_reais else None)
+                             if config.PEXELS_API_KEY and not so_reais and not ovni else None)
+            continue
+        if ovni:  # tema de OVNI: só foto/vídeo REAL (do caso, ou do lugar/pessoa citado); nada de banco ou IA
+            clipes[termo] = _ovni_real(assunto, pasta, i)
+            if not clipes[termo]:
+                print(f"   ⛔ '{termo}': sem foto/vídeo real (tema de OVNI não usa banco de imagem nem IA)")
             continue
         if tipo == "commons":
             tipo = "ia"  # sem foto livre: desenha a cena
         if so_reais:
-            clipes[termo] = None  # notícia: depois repete uma foto real que deu certo
-            print(f"   ↺ '{termo}' (notícia: só foto real)")
+            clipes[termo] = None  # notícia: só foto real
+            print(f"   ⛔ '{termo}' sem foto real nova (notícia: só foto real)")
             continue
-        if tipo == "ia" and reais_ovni:  # tema OVNI: cena imaginada vira foto/vídeo REAL de OVNI famoso
-            achado = None
-            while reais_ovni and not achado:
-                achado = _midia_commons(reais_ovni.pop(0), pasta, i)
-            if achado:
-                clipes[termo] = achado
-                continue
         if tipo == "ia" and config.PEXELS_API_KEY:  # primeiro um VÍDEO real de banco que mostre a cena
             achado = _pexels_reserva(valor, usados, pasta / f"clipe_{i}.mp4")
             if achado:
@@ -449,21 +601,21 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
                           else f"{valor}, realistic cinematic photo", img, rapido=True):
                 clipes[termo] = img
                 print(f"   🎨 imagem IA {i + 1}/{len(unicos)}: '{valor}'")
-            else:  # IA fora do ar e nenhum vídeo de banco combinou: repete outra imagem depois
+            else:
                 clipes[termo] = None
             continue
         caminho = pasta / f"clipe_{i}.mp4"
         try:
             link = _buscar_pexels(termo, usados, exigir_relevancia=True)
-            if not link:
+            if not link:  # nenhum vídeo mostra de fato a cena: desenha a cena (nunca um vídeo genérico)
                 img = pasta / f"clipe_{i}.jpg"
                 if _imagem_ia(f"{termo}, realistic cinematic photo", img, rapido=True):
                     clipes[termo] = img
                     print(f"   🎨 imagem IA {i + 1}/{len(unicos)}: '{termo}' (sem vídeo que combine)")
-                    continue
-                link = _buscar_pexels(termo, usados) or _buscar_pexels(termo.split()[-1], usados)
-            if not link:
-                raise ValueError("nenhum resultado")
+                else:
+                    clipes[termo] = None
+                    print(f"   ⛔ '{termo}': nada que combine com a cena")
+                continue
             with requests.get(link, stream=True, timeout=180) as r:
                 r.raise_for_status()
                 with open(caminho, "wb") as f:
@@ -474,22 +626,34 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
         except Exception as erro:
             print(f"   ⚠️  '{termo}' sem clipe: {erro}")
             clipes[termo] = None
-    # OVNI: cenas sem mídia (ou só fotos genéricas repetidas) ganham vídeo/foto REAL de OVNI famoso
+    # OVNI: cenas que ficaram sem nada tentam mais uma foto/vídeo REAL de OVNI ainda não usado
     if ovni:
-        faltando = [t for t in unicos if clipes.get(t) is None]
-        for j, termo in enumerate(faltando):
-            while reais_ovni:
-                achado = _midia_commons(reais_ovni.pop(0), pasta, 100 + j)
-                if achado:
-                    clipes[termo] = achado
-                    break
-    # cena de IA que falhou: repete uma imagem de IA que deu certo (ET/nave) em vez de fundo vazio
-    feitas = [c for c in clipes.values() if c and c.suffix == ".jpg" and c.name.startswith("clipe_")]
-    for termo in unicos:
-        if clipes.get(termo) is None and feitas:
-            clipes[termo] = random.choice(feitas)
-            print(f"   ↺ '{termo}' reaproveita {clipes[termo].name}")
+        for j, termo in enumerate([t for t in unicos if clipes.get(t) is None]):
+            achado = _ovni_real(assunto, pasta, 100 + j)
+            if not achado:
+                break
+            clipes[termo] = achado
     return clipes
+
+
+def _sem_buracos(plano: list[tuple[str, float]], clipes: dict, sem_repetir: bool = False) -> list[tuple[str, float]]:
+    """Cena sem imagem não vira foto repetida nem fundo genérico: o tempo dela vai para a cena anterior
+    (ou a seguinte, se for a primeira). sem_repetir=True (Short): a mesma imagem não volta mais adiante."""
+    novo: list[list] = []
+    sobra = 0.0
+    vistos: set = set()
+    for termo, seg in plano:
+        repetida = sem_repetir and clipes.get(termo) is not None and clipes.get(termo) in vistos
+        if clipes.get(termo) is None or repetida:
+            if novo:
+                novo[-1][1] += seg
+            else:
+                sobra += seg
+            continue
+        novo.append([termo, seg + sobra])
+        vistos.add(clipes.get(termo))
+        sobra = 0.0
+    return [tuple(c) for c in novo] or plano
 
 
 # ───────────────────────── legendas ─────────────────────────
@@ -866,16 +1030,25 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
         titulos = [(0.05, gancho)] if gancho else None
 
     print(f"🎬 Baixando clipes ({len(set(t for t, _ in plano))} temas, {len(plano)} cenas)...")
+    comecar_video()
+    _OVNI["do_caso"] = 0
     texto_todo = " " + " ".join([str(roteiro.get(k, "")) for k in ("titulo", "assunto", "roteiro")]).lower() + " "
     ovni = any(p in texto_todo for p in OVNI_TEMA)
+    assunto = str(roteiro.get("assunto") or roteiro.get("titulo") or "")
     if ovni and formato != "longo":  # abre com o OVNI de verdade: é o que segura o dedo nos 2 primeiros segundos
-        plano = [("commons:" + OVNI_REAIS[0], plano[0][1])] + plano[1:] if not plano[0][0].startswith("commons:") else plano
-    clipes = baixar_clipes([t for t, _ in plano], pasta, so_reais=bool(roteiro.get("so_fotos_reais")), ovni=ovni)
+        plano = [("ovni:" + assunto, plano[0][1])] + plano[1:]
+    clipes = baixar_clipes([t for t, _ in plano], pasta, so_reais=bool(roteiro.get("so_fotos_reais")), ovni=ovni,
+                           assunto=assunto)
+    plano = _sem_buracos(plano, clipes, sem_repetir=formato != "longo")
     if formato != "longo":
         diferentes = _imagens_diferentes(clipes)
         print(f"   🖼️  {diferentes} imagens diferentes")
         if diferentes < MIN_IMAGENS_CURTO and not aceitar_poucas:
             raise PoucasImagens(diferentes)
+        if ovni and _OVNI["do_caso"] < MIN_OVNI_DO_CASO and not aceitar_poucas:
+            print(f"   ⛔ só {_OVNI['do_caso']} fotos/vídeos reais DESTE caso de OVNI (mínimo {MIN_OVNI_DO_CASO}): "
+                  "o resto seria OVNI de outro lugar")
+            raise PoucasImagens(_OVNI["do_caso"])
 
     print("✂️  Preparando cenas...")
     lista = pasta / "cenas.txt"
