@@ -201,8 +201,21 @@ def limpar_narracao(texto: str) -> str:
     t = re.sub(r"\bia\s*:\s*[^,.;!?\n]+", "", t, flags=re.I)  # descrição de imagem em inglês: sai inteira
     t = re.sub(r"\b(?:wiki|commons)\s*:\s*", "", t, flags=re.I)              # nome real: fica só o nome
     t = re.sub(r"\s*\((?:Brasil|Brazil|Argentina|EUA|cidade|país)\)", "", t)  # "(Brasil)" do nome do artigo
+    t = sem_simbolos(t)
     t = re.sub(r"[ \t]{2,}", " ", t)
     return re.sub(r"\s+([,.!?])", r"\1", t).strip()
+
+
+def sem_simbolos(texto: str) -> str:
+    """Tira sinais que a voz leria em voz alta ("asterisco", "cerquilha", "sublinhado"...): os de formatação
+    que a IA às vezes põe no texto (*negrito*, # título, _itálico_, `código`, [link], > citação, emojis)."""
+    t = str(texto or "")
+    t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)        # [texto](link) → texto
+    t = t.replace("&", " e ")
+    t = re.sub(r"[*#_~`|<>\[\]{}\\^=+•●▪►→←…\u2022]", " ", t)
+    t = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]", " ", t)  # emojis
+    t = re.sub(r"[ \t]{2,}", " ", t)
+    return t
 
 
 # Quando nada do que está em alta serve, o canal usa estes temas que mais despertam curiosidade

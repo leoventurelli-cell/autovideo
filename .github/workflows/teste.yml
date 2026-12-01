@@ -1,7 +1,7 @@
 name: Teste (sem publicar)
 
 # Roda só na cópia "fotos-sem-repetir". NADA é publicado e o main não é tocado.
-# Os resultados (vídeos, mosaicos e registros) ficam nos branches teste-resultado-contenda/-pentagono.
+# Os resultados (vídeos, mosaicos e registros) ficam nos branches teste-resultado-oriente.
 on:
   push:
     branches: [fotos-sem-repetir]
@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [contenda, pentagono]
+        caso: [oriente]
     env:
       TZ: America/Sao_Paulo
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -59,11 +59,9 @@ jobs:
         run: |
           touch /tmp/marca
           case "${{ matrix.caso }}" in
-            contenda) # Contenda não tem foto real livre do OVNI: o esperado é ele TROCAR de tema sozinho
-                      python main.py --formato curto --sem-publicar \
-                        --tema "O OVNI de Contenda, no Paraná: as fotos da formação luminosa e a explicação óptica (use as fotos reais do caso)" ;;
-            pentagono) python main.py --formato curto --sem-publicar \
-                        --tema "Os vídeos de OVNI que o Pentágono liberou e que ninguém conseguiu explicar: os relatórios de UAP não resolvidos (use os vídeos reais liberados pelo governo dos EUA)" ;;
+            oriente) # tema em alta de hoje: deve achar os vídeos do "Middle East" e NÃO trocar de tema
+                     python main.py --formato curto --sem-publicar \
+                        --tema "EUA liberam imagens de OVNIs no Oriente Médio (notícia da BBC): mostre os vídeos reais liberados" ;;
           esac 2>&1 | tee log.txt
 
       - name: Guardar resultado

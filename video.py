@@ -493,7 +493,10 @@ def _pexels_reserva(descricao: str, usados: set, destino: Path) -> Path | None:
 _VAZIAS_CASO = {"caso", "case", "ovni", "ovnis", "ufo", "ufos", "uap", "disco", "voador", "voadores", "objeto",
                 "misterio", "misterioso", "misteriosa", "luzes", "luz", "sobre", "como", "que", "para", "por",
                 "uma", "the", "and", "foto", "fotos", "video", "videos", "real", "reais", "avistamento", "sighting",
-                "incidente", "incident", "explicacao", "optica", "repetidas", "historia", "verdade", "sabe"}
+                "incidente", "incident", "explicacao", "optica", "repetidas", "historia", "verdade", "sabe",
+                "imagens", "imagem", "ineditas", "inedito", "ineditos", "reveladas", "revelados", "revela",
+                "liberam", "liberadas", "novas", "novos", "mostra", "mostram", "flagrado", "flagrados",
+                "pelos", "pela", "pelo", "pelas", "durante", "depois", "antes"}
 
 
 # palavras do roteiro que, nos nomes dos arquivos do Commons, aparecem de outro jeito
@@ -509,11 +512,50 @@ _OVNI = {"do_caso": 0}  # quantas fotos/vídeos do PRÓPRIO caso o vídeo em mon
 MIN_OVNI_DO_CASO = int(__import__("os").environ.get("MIN_OVNI_DO_CASO", "3"))
 
 
+# lugares em português → como aparecem nos nomes dos arquivos (em inglês) no Wikimedia Commons
+LUGARES_PT_EN = {
+    "oriente medio": ("middle east", "middleeast"), "golfo de oma": ("gulf of oman", "oman"),
+    "golfo persico": ("persian gulf",), "emirados arabes": ("united arab emirates", "uae"),
+    "arabia saudita": ("saudi arabia",), "sul da asia": ("south asia", "southasia"),
+    "sudeste asiatico": ("southeast asia",), "leste dos eua": ("eastern united states",),
+    "costa leste": ("eastern united states", "east coast"), "oeste dos eua": ("western usa", "western united states"),
+    "costa oeste": ("western usa", "west coast"), "estados unidos": ("united states", "usa"),
+    "reino unido": ("united kingdom",), "coreia do sul": ("south korea",), "coreia do norte": ("north korea",),
+    "nova zelandia": ("new zealand",), "africa do sul": ("south africa",), "mar do sul da china": ("south china sea",),
+    "grecia": ("greece",), "atlantico": ("atlantic",), "pacifico": ("pacific",), "japao": ("japan",),
+    "iraque": ("iraq",), "siria": ("syria",), "afeganistao": ("afghanistan",), "turquia": ("turkey",),
+    "jordania": ("jordan",), "kuwait": ("kuwait",), "catar": ("qatar",), "iemen": ("yemen",), "libia": ("libya",),
+    "egito": ("egypt",), "israel": ("israel",), "russia": ("russia",), "ucrania": ("ukraine",),
+    "china": ("china",), "taiwan": ("taiwan",), "india": ("india",), "paquistao": ("pakistan",),
+    "mexico": ("mexico",), "canada": ("canada",), "alasca": ("alaska",), "havai": ("hawaii",),
+    "california": ("california",), "nevada": ("nevada",), "arizona": ("arizona",), "texas": ("texas",),
+    "flórida": ("florida",), "florida": ("florida",), "alemanha": ("germany",), "franca": ("france",),
+    "italia": ("italy",), "espanha": ("spain",), "inglaterra": ("england",), "escocia": ("scotland",),
+    "polonia": ("poland",), "noruega": ("norway",), "suecia": ("sweden",), "australia": ("australia",),
+    "chile": ("chile",), "argentina": ("argentina",), "peru": ("peru",), "europa": ("europe",),
+    "africa": ("africa",), "antartida": ("antarctica",), "mediterraneo": ("mediterranean",),
+    "caribe": ("caribbean",), "porto rico": ("puerto rico",),
+}
+
+
 def _palavras_do_caso(assunto: str) -> list[str]:
+    """Palavras que o nome do arquivo precisa ter para ser DESTE caso: as do assunto (sem as comuns), o lugar
+    também em inglês ('Oriente Médio' → 'Middle East') e, se não houver lugar, os nomes oficiais do governo."""
     import re as _re
+    texto = " " + " ".join(_re.sub(r"[^a-z0-9]+", " ", _sem_acento(assunto)).split()) + " "
+    lugares = []
+    for pt, en in sorted(LUGARES_PT_EN.items(), key=lambda x: -len(x[0])):  # "oriente medio" antes de "medio"
+        pt = _sem_acento(pt)
+        if f" {pt} " in texto:
+            lugares += list(en)
+            texto = texto.replace(f" {pt} ", " ")
+    if "irã" in str(assunto).lower():
+        lugares.append("iran")
     # ano sozinho não conta ("1958" também é o ano de outros casos)
-    caso = [w for w in _re.findall(r"[a-z0-9]{4,}", _sem_acento(assunto)) if w not in _VAZIAS_CASO and not w.isdigit()]
-    extras = [x for w in caso for x in SINONIMOS_CASO.get(w, ())]
+    caso = [w for w in _re.findall(r"[a-z0-9]{4,}", texto) if w not in _VAZIAS_CASO and not w.isdigit()]
+    if lugares:  # com lugar, só vale o que é do lugar (nada de vídeo do governo de outro lugar)
+        return list(dict.fromkeys(lugares + caso))
+    extras = [x for w in caso + (["eua"] if " eua " in texto else []) for x in SINONIMOS_CASO.get(w, ())]
     return list(dict.fromkeys(caso + extras))
 
 
@@ -523,7 +565,7 @@ def _ovni_real(assunto: str, pasta: Path, i: int, so_do_caso: bool = False) -> P
     casos reais. Nunca desenho, museu ou banco de imagem."""
     caso = _palavras_do_caso(assunto)
     if caso:
-        principais = " ".join(caso[:3])
+        principais = caso[0] if " " in caso[0] else " ".join(c for c in caso[:3] if " " not in c)
         for busca in dict.fromkeys((principais + " UFO", principais + " UAP", principais + " OVNI",
                                     "UAP Official Footage USG", "Unresolved UAP Report")):
             achado = _midia_commons(busca, pasta, i, exigir=[OVNI_NO_NOME, caso], excluir=OVNI_NAO_E)

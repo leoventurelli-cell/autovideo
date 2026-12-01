@@ -13,8 +13,9 @@ VOZ_RESERVA = "pt-BR-AntonioNeural"  # se a voz escolhida falhar, narra com esta
 
 
 async def _sintetizar(texto: str, destino: Path, voz: str | None = None) -> list[dict]:
+    from roteiro import sem_simbolos  # última proteção: a voz nunca lê "asterisco", "cerquilha"...
     comunicador = edge_tts.Communicate(
-        texto,
+        sem_simbolos(texto),
         voz or config.VOZ,
         rate=config.VELOCIDADE_VOZ,
         boundary="WordBoundary",
