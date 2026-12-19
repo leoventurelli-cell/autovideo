@@ -1,0 +1,82 @@
+name: Achados NEXVENDAS
+
+# 2 Shorts por dia no canal NEXVENDAS com os 3 melhores achados do robô de ofertas.
+# Horários: ~12h20 e ~19h20 (Brasília). O GitHub às vezes atrasa alguns minutos.
+on:
+  schedule:
+    - cron: "17 15 * * *"
+    - cron: "17 22 * * *"
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar no NEXVENDAS? (desmarque para só gerar e baixar o vídeo)"
+        type: boolean
+        default: true
+  push:   # teste no branch: só gera o vídeo (não publica) para conferir antes de aprovar
+    branches: [nexvendas-achados]
+    paths: [achados.py, .github/workflows/achados.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: achados-nexvendas
+  cancel-in-progress: false
+
+jobs:
+  achados:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar FFmpeg e fonte
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          fi
+          mkdir -p fontes
+          [ -f fontes/Poppins-Bold.ttf ] || curl -sSL -o fontes/Poppins-Bold.ttf \
+            https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Gerar o Short
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ vars.YT_CLIENT_ID || secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_PRIVACIDADE: ${{ vars.YT_PRIVACIDADE }}
+          VOZ: ${{ vars.VOZ }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event.inputs.publicar }}" = "false" ]; then
+            python achados.py --sem-publicar
+          else
+            python achados.py
+          fi
+
+      - name: Guardar o vídeo para baixar (7 dias)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: achados-nexvendas
+          path: |
+            saida/achados_*/achados_final.mp4
+            saida/achados_*/descricao.txt
+            saida/achados_*/c*.jpg
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Registrar produtos já usados
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "autovideo-bot"
+          git config user.email "autovideo-bot@users.noreply.github.com"
+          git add docs/achados_usados.json docs/achados.json 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "NEXVENDAS: achados publicados" && git pull --rebase && git push)
