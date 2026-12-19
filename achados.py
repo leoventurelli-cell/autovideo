@@ -155,6 +155,28 @@ def vendas_br(v) -> str:
 
 
 # ───────────────────────── roteiro ─────────────────────────
+def _normal(t: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(t).lower())
+    return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+def _fala_do_produto(fala: str, nome: str) -> bool:
+    """A fala precisa citar pelo menos uma palavra importante do nome do anúncio."""
+    comuns = {"com", "para", "sem", "kit", "de", "da", "do", "em", "e", "a", "o", "novo", "nova", "original", "unidade",
+              "pecas", "peca", "cor", "cores", "tamanho", "promocao", "oferta", "envio", "imediato", "pronta", "entrega"}
+    chaves = [p for p in re.findall(r"[a-z0-9]+", _normal(nome)) if len(p) >= 4 and p not in comuns]
+    texto = _normal(fala)
+    return any(p in texto for p in chaves[:6])
+
+
+def _item_seguro(o: dict) -> dict:
+    nota = str(round(float(o.get("nota") or 0), 1)).replace(".", ",")
+    return {"nome_curto": " ".join(o["nome"].split()[:4]),
+            "fala": f"{' '.join(o['nome'].split()[:8])}. Está saindo por {preco_br(o['preco'])}, "
+                    f"com nota {nota} e mais de {vendas_br(o.get('vendas'))} vendidos."}
+
+
 def escrever_roteiro(itens: list[dict], tema: dict) -> dict:
     dados = [
         {"posicao": i + 1, "nome": o["nome"], "preco": preco_br(o["preco"]), "desconto_pct": round(float(o.get("desc") or 0)),
@@ -187,6 +209,12 @@ Os itens devem vir na mesma ordem e na mesma quantidade ({len(itens)}) dos produ
         pedir = roteiro._pedir_ao_groq if config.GROQ_API_KEY else roteiro._pedir_ao_gemini
         r = pedir(prompt)
         if len(r.get("itens", [])) == len(itens) and r.get("titulo"):
+            # trava: cada fala tem que citar o próprio produto (palavra do nome do anúncio);
+            # se a IA trocar ou inventar, aquele trecho é refeito com os dados reais do anúncio
+            for o, it in zip(itens, r["itens"]):
+                if not _fala_do_produto(it.get("fala", "") + " " + it.get("nome_curto", ""), o["nome"]):
+                    print(f"   ⚠️ fala não bate com o produto, usando texto seguro: {o['nome'][:40]}")
+                    it.update(_item_seguro(o))
             return r
         print("   ⚠️ roteiro da IA veio incompleto, usando o modelo pronto")
     except Exception as erro:
