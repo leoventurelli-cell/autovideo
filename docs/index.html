@@ -235,11 +235,6 @@
       <small>Publica os curtos como Shorts e os longos como vídeo normal, com capítulos e capa automática.</small>
       <button class="btn" id="yt-conectar" onclick="conectarYouTube()" style="background:#ff0000;border:none;color:#fff">Conectar YouTube</button>
     </div>
-    <div class="rede">
-      <div><b>NEXVENDAS</b> <span class="pill" id="nx-status">não conectado</span></div>
-      <small>Canal de achadinhos: recebe 2 Shorts por dia com os 3 melhores achados do robô de ofertas. Na tela do Google, escolha o canal <b>NEXVENDAS</b>.</small>
-      <button class="btn" id="nx-conectar" onclick="conectarYouTube('nx')" style="background:#ff4f1f;border:none;color:#fff">Conectar NEXVENDAS</button>
-    </div>
   </div>
 
   <h2>Vídeos <span class="pill" id="total">0</span></h2>
@@ -386,15 +381,14 @@
   const params = new URLSearchParams(location.search);
   const codigoTikTok = params.get('code') || '';
   const voltouDoYouTube = (params.get('state') || '').startsWith('yt-') || params.has('scope') && (params.get('scope') || '').includes('googleapis');
-  const voltouDoNex = (params.get('state') || '').startsWith('nx-');
   if (codigoTikTok) {
     $('retorno').style.display = 'block';
     if (voltouDoYouTube) {
-      $('rede-retorno').textContent = voltouDoNex ? 'NEXVENDAS' : 'YouTube';
-      $('concluir').href = `${base}/actions/workflows/${voltouDoNex ? 'conectar_nexvendas' : 'conectar_youtube'}.yml`;
+      $('rede-retorno').textContent = 'YouTube';
+      $('concluir').href = `${base}/actions/workflows/conectar_youtube.yml`;
     }
     $('concluir-facil').href = `${base}/issues/new?` + new URLSearchParams({
-      title: `[conectar:${voltouDoNex ? 'nexvendas' : (voltouDoYouTube ? 'youtube' : 'tiktok')}] ${codigoTikTok}`,
+      title: `[conectar:${voltouDoYouTube ? 'youtube' : 'tiktok'}] ${codigoTikTok}`,
       body: 'Concluir a conexão pelo painel AutoVídeo. É só clicar em Create.',
     });
     $('retorno').scrollIntoView({block: 'center'});
@@ -416,7 +410,7 @@
     location.href = url;
   }
 
-  function conectarYouTube(qual){
+  function conectarYouTube(){
     if (!cfg.youtube_client_id) { alert('Primeiro crie a credencial no Google Cloud e passe o ID do cliente pro Claude.'); return; }
     location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
       client_id: cfg.youtube_client_id,
@@ -426,7 +420,7 @@
       access_type: 'offline',
       prompt: 'select_account consent',
       include_granted_scopes: 'true',
-      state: (qual === 'nx' ? 'nx-' : 'yt-') + Math.random().toString(36).slice(2),
+      state: 'yt-' + Math.random().toString(36).slice(2),
     });
   }
 
@@ -620,7 +614,6 @@
     window._tamanhoLista = JSON.stringify(videos || []).length;
     cfg = c || {};
     if (cfg.tiktok_conectado) { $('tt-status').textContent = 'conectado'; $('tt-status').classList.add('ok'); $('tt-conectar').textContent = 'Reconectar TikTok'; }
-    if (cfg.nexvendas_conectado) { $('nx-status').textContent = 'conectado' + (cfg.nexvendas_canal ? ': ' + cfg.nexvendas_canal : ''); $('nx-status').classList.add('ok'); $('nx-conectar').textContent = 'Reconectar NEXVENDAS'; }
     if (cfg.youtube_conectado) { $('yt-status').textContent = 'conectado' + (cfg.youtube_canal ? ': ' + cfg.youtube_canal : ''); $('yt-status').classList.add('ok'); $('yt-conectar').textContent = 'Reconectar YouTube'; }
 
     videos = (videos || []).slice().reverse();
