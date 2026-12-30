@@ -535,9 +535,12 @@ def contexto_do_pedido(pedido: str) -> str:
             tipo = "noticia"  # acidente ou crime não é homenagem: conta como notícia, com respeito
         angulo = (f"hoje é {hoje}; conte ESTE acontecimento, não um caso antigo parecido. Não invente nomes, idades, "
                   "datas, horários, causas, laudos nem falas que não estejam nas manchetes; o que ainda não se sabe, "
-                  "diga que ainda não se sabe.")
+                  "diga que ainda não se sabe. Cite o veículo ou a autoridade ('segundo o G1', 'segundo a polícia'), "
+                  "nunca 'segundo as manchetes'. Estas regras valem MAIS que as de retenção.")
         if _tragico(assunto, *escolhidas):
-            angulo += " Há vítimas: tom respeitoso, sem mistério, sem suspense e sem detalhes da morte."
+            angulo += (" Há vítimas: tom respeitoso do começo ao fim. NÃO prometa revelação para o final, NÃO use "
+                       "'mistério', 'detalhe estranho', suspense nem pergunta de impacto, e não dê detalhes da morte. "
+                       "Termine com solidariedade e convide o público a deixar uma mensagem de apoio.")
         print(f"   ✅ {len(escolhidas)} manchetes confirmam o assunto:")
         for t in escolhidas:
             print(f"      • {t}")

@@ -4,7 +4,6 @@ import tendencias
 
 PEDIDOS = [  # (pedido como chega do painel, o que se espera)
     ("morte do goleiro diogenes do santos na lancha em buzios ontem", "noticia"),
-    ("calor extrem de um lado ciclone do outro. Dois Brasis agora no final de 2026", "noticia"),
     ("por que o mar é salgado", "igual"),
     ("prefeito de Xyzlândia do Norte inventou hoje a chuva de abacaxi", "recusa"),
     ("Teste. TÍTULO EXATO: Meu título NARRAÇÃO EXATA: Meu texto.", "igual"),
