@@ -433,10 +433,12 @@ PROIBIDAS_NOTICIA = ("identidade falsa", "documento falso", "documentos falsos",
                      "traiu", "traição", "amante", "drogado", "bêbado", "viciado")
 
 
-def _proibidas(dados: dict) -> list[str]:
+def _proibidas(dados: dict, tema: str = "") -> list[str]:
     texto = " ".join(str(dados.get(k, "")) for k in ("roteiro", "titulo", "descricao", "texto_capa", "titulo_short",
                                                      "legenda_tiktok")).lower()
-    return [p for p in PROIBIDAS_NOTICIA if p in texto]
+    # "desaparecido" pode, se for o que as próprias manchetes dizem (ex.: vítima de naufrágio procurada)
+    manchetes = tema.partition("MANCHETES DE HOJE")[2].partition("PROIBIDO usar estes termos")[0].lower()
+    return [p for p in PROIBIDAS_NOTICIA if p in texto and not (p == "desaparecido" and p in manchetes)]
 
 
 def revisar_noticia(dados: dict, tema: str, _tentativa: int = 1) -> dict:
@@ -477,7 +479,7 @@ def revisar_noticia(dados: dict, tema: str, _tentativa: int = 1) -> dict:
         print(f"::warning title=Checagem::a narração cita números que não estão no pedido: {soltos}")
     if re.search(r"\bwiki\b|\bia\s*:", dados.get("roteiro", ""), re.I):
         raise RuntimeError("Vídeo NÃO publicado: a narração ainda tem marcas de cena (wiki:/ia:).")
-    achados = _proibidas(dados)
+    achados = _proibidas(dados, tema)
     if achados:
         if _tentativa >= 2:
             raise RuntimeError(f"Vídeo de notícia NÃO publicado: o texto ainda acusa ou inventa ({achados}).")
