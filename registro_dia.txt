@@ -1,0 +1,56 @@
+🧠 Escrevendo o roteiro (curto)...
+   categoria: criaturas do mar
+   ⛔ Bathynomus giganteus: só 0 fotos reais novas (preciso de 8)
+   ⛔ Celacanto: só 0 fotos reais novas (preciso de 8)
+   🔁 Peixe-lua: já saiu nos últimos 30 dias
+   ⛔ Dragão-marinho-folhado: só 0 fotos reais novas (preciso de 8)
+   ⛔ Tubarão-da-Groenlândia: só 0 fotos reais novas (preciso de 8)
+   ✅ Polvo-de-anéis-azuis: 30 fotos reais novas
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 947s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199175, Requested 3015. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 960s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199175, Requested 3045. Please
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   roteiro com 106 palavras (mínimo 133), pedindo versão maior...
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 970s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199171, Requested 3073. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 957s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199171, Requested 3043. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 20s): {"error":{"message":"Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1147. The request's 
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 216s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199119, Requested 1380. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 225s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199119, Requested 1401. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 20s): {"error":{"message":"Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1167. The request's 
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ✨ título viral: Polvo-azul: Mordida MATADORA de 20 homens
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 152s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199067, Requested 1284. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 4s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199067, Requested 940. Please 
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 203s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199055, Requested 1413. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 20s): {"error":{"message":"Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1124. The request's 
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ✍️  corrigido em legenda_tiktok: 'Menos de 12cm, mas mata 20 pessoas em minutos. 🐙\n\nVocê saber' → 'Menos de 12cm, mas mata 20 pessoas em minutos. 🐙\n\nVocê saber'
+   → Polvo-azul: Mordida MATADORA de 20 homens
+🎙️  Gravando a narração...
+🎬 Baixando clipes (14 temas, 14 cenas)...
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena lunulata2.JPG
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena maculosa side.jpg
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena fasciata Toba3.jpg
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena lunulata.JPG
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena fasciata Toba1.jpg
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena fasciata Toba2.jpg
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena maculosa black background.jpg
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena maculosa specimen.jpg
+   🖼️  foto real do Commons para 'Hapalochlaena': Hapalochlaena maculosa swimming.jpg
+   🖼️  foto real do Commons para 'Blue-ringed octopus': Dying Blue-ringed octopus (Hapalochlaena sp.) (14409820434).jpg
+   🖼️  foto real do Commons para 'Blue-ringed octopus': Blue-ringed octopus (Hapalochlaena maculosa), Parsley Bay, Sydney, NSW.jpeg
+   🖼️  foto real do Commons para 'Blue-ringed octopus': Greater blue-ringed octopus (Hapalochlaena lunulata) (48272090161).jpg
+   🖼️  foto real do Commons para 'Blue-ringed octopus': Greater blue-ringed octopus (Hapalochlaena lunulata) (16219454856).jpg
+   🖼️  foto real do Commons para 'Blue-ringed octopus': Greater blue-ringed octopus (Hapalochlaena lunulata) (28636532358).jpg
+   ⚠️  Gemini não conferiu as imagens (a chave GEMINI_API_KEY guardada no GitHub não é válida)
+   modelos de visão no Groq: ['qwen/qwen3.8-27b']
+   (imagens conferidas pelo modelo qwen/qwen3.8-27b)
+   🚫 imagem reprovada em 'item:Blue-ringed octopus|Hapalochlaena|Polvo-de-anéis-azuis#8': Polvo em frasco, não em paz
+   🚫 imagem reprovada em 'item:Blue-ringed octopus|Hapalochlaena|Polvo-de-anéis-azuis#14': Polvo camuflado, sem anéis azuis visíveis
+   🖼️  12 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de mistério pronta
+   📒 14 fotos/vídeos anotados como usados (total: 2070)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2027-01-01_1542_polvo-de-aneis-azuis/polvo-azul-mordida-matadora-de-20-homens.mp4 (0.9 min)
