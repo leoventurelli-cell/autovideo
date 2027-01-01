@@ -15,6 +15,7 @@ import traceback
 import unicodedata
 from datetime import datetime
 
+import assuntos
 import config
 import pauta
 import roteiro as gerador_roteiro
@@ -312,13 +313,13 @@ def main():
             raise SystemExit(1)
     if not tema and not longo and (pauta.dia_de_ranking() or os.getenv("RANKING")):
         n = os.getenv("RANKING")
-        ranking = pauta.RANKINGS[int(n)] if n else pauta.ranking_do_dia()
+        ranking = assuntos.RANKINGS[int(n)] if n else pauta.ranking_do_dia()
         print(f"🏆 Dia de ranking: 5 {ranking[0]}")
 
     tema_do_pedido = tema  # texto final do pedido (com as manchetes), antes de qualquer troca de tema
 
     def escrever(tema):
-        """Roteiro. Pedido à mão segue o pedido; no automático, o assunto sai de pauta.py, com fonte e fotos conferidas."""
+        """Roteiro. Pedido à mão segue o pedido; no automático, o assunto sai de assuntos.py, com fonte e fotos conferidas."""
         if tema or longo:
             r = gerador_roteiro.gerar_longo(tema, historico) if longo else gerador_roteiro.gerar(tema, historico)
             igual = pauta.repetido(r.get("assunto", ""), pauta.recentes())
@@ -327,15 +328,17 @@ def main():
             return r
         if ranking:
             try:
-                return gerador_roteiro.gerar_ranking(ranking[0], list(ranking[1:]))
+                return gerador_roteiro.gerar_ranking(ranking[0], list(ranking[1:3]), ranking[3])
             except ValueError as erro:
                 print(f"::warning title=Ranking::{erro} Hoje sai uma curiosidade normal.")
-        for n in range(3):  # se a categoria de hoje não render, tenta a seguinte
+        for categoria, lista in pauta.listas_do_dia()[tentativa:]:  # se a categoria de hoje não render, vai à seguinte
+            print(f"   categoria: {categoria}")
             try:
-                return gerador_roteiro.gerar_com_fonte(pauta.tema_do_dia(n + tentativa), historico, pauta.em_alta())
+                return gerador_roteiro.gerar_com_fonte(lista, historico)
             except ValueError as erro:
-                print(f"   {erro} Tentando outra categoria...")
-        raise RuntimeError("Nenhuma categoria rendeu assunto com fonte e fotos.")
+                print(f"   {erro}")
+        print("::warning title=Lista de assuntos::A lista de assuntos.py não rendeu hoje; a IA escolheu um tema sozinha.")
+        return gerador_roteiro.gerar(None, pauta.recentes())  # nunca fica um dia sem Short
 
     tentativa = 0
 

@@ -293,7 +293,12 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
 
 # fotos do assunto: o nome do arquivo precisa trazer o nome do animal/lugar/caso; desenho e placa não servem
 ITEM_NAO_E = ("drawing", "illustration", "painting", "engraving", "sketch", "sign", "plaque", "skeleton", "statue",
-              "sculpture", "model", "replica", "poster", "book", "cover", "plate", "chart", "graph", "desenho", "gravura")
+              "sculpture", "model", "replica", "poster", "book", "cover", "plate", "chart", "graph", "desenho", "gravura",
+              "map", "karte", "carte", "mri", "ct", "3d", "anatomy", "morphology", "morphologie", "phylogenetic", "rrna",
+              "reconstruction", "reconstrution", "distribution", "range", "embryo", "embryology", "skull", "fossil",
+              "hokusai", "vedute", "print", "woodcut", "lithograph", "watercolor", "watercolour", "etching",
+              "souvenir", "restaurant", "station", "logo", "juggling", "selfie", "menu", "ticket", "postcard", "stamp",
+              "coin", "banknote", "toy", "cartoon", "mascot", "costume", "tattoo", "screenshot", "football", "fc")
 
 
 def fotos_livres(nomes: list[str]) -> int:

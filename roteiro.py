@@ -536,7 +536,7 @@ def revisar_cenas(dados: dict) -> dict:
 # ───────────────────────── ASSUNTO COM FONTE E FOTO ─────────────────────────
 # Antes de escrever, o programa confere: tem artigo na Wikipédia? tem foto real livre e ainda não usada?
 # não saiu nos últimos 30 dias? Só então escreve, e só com o que está no artigo.
-def artigo_wikipedia(titulo: str, limite: int = 3500) -> str:
+def artigo_wikipedia(titulo: str, limite: int = 3000) -> str:
     """Texto do começo do artigo (português; se não houver, inglês). Vazio se não existir."""
     import video
     for lingua in ("pt", "en"):
@@ -553,52 +553,30 @@ def artigo_wikipedia(titulo: str, limite: int = 3500) -> str:
     return ""
 
 
-PROMPT_CANDIDATOS = """Você escolhe assuntos para um canal brasileiro de curiosidades.
-PEDIDO: {pedido}
-
-Assuntos dos últimos 30 dias (PROIBIDO repetir): {usados}
-{alta}
-Liste {quantos} candidatos REAIS e diferentes entre si, do mais curioso para o menos curioso. Cada um precisa ter artigo
-na Wikipédia e muitas fotos no Wikimedia Commons. Nada de política, saúde, guerra atual, crime ou morte recente.
-
-Responda SOMENTE com JSON: {{"candidatos": [{{"nome": "nome em português (até 24 letras)",
- "artigo": "título exato do artigo na Wikipédia em português (ou em inglês, se não houver)",
- "nome_en": "nome em inglês, como aparece em nomes de arquivo de foto",
- "cientifico": "nome científico, só para animal ou planta; senão vazio"}}]}}"""
-
-
-def candidatos(pedido: str, quantos: int, precisa: int, fotos: int, alta: str = "") -> list[dict]:
-    """Assuntos que passaram em tudo: não repetidos, com artigo na Wikipédia e com fotos reais livres."""
+def conferidos(lista: list[dict], precisa: int, fotos: int, checar_repetido: bool = True) -> list[dict]:
+    """Dos assuntos da lista, os primeiros que passam em tudo: não repetidos, com artigo e com fotos reais novas."""
     import pauta
     import video
-    pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
-    recentes, bons, vistos = pauta.recentes(), [], []
-    for _ in range(3):
-        d = pedir(PROMPT_CANDIDATOS.format(pedido=pedido, quantos=quantos, alta=alta,
-                                           usados=", ".join(recentes[-100:] + vistos) or "nenhum"))
-        for c in d.get("candidatos", []):
-            nome = str(c.get("nome") or "").strip()
-            if not nome or nome in vistos:
-                continue
-            vistos.append(nome)
-            # o nome vira "nome próprio" na comparação (um em comum já é repetido)
-            if pauta.repetido(f"- {nome.title()}", recentes) or pauta.politica(nome):
-                print(f"   🔁 {nome}: saiu nos últimos 30 dias (ou está fora do canal)")
-                continue
-            texto = artigo_wikipedia(str(c.get("artigo") or nome))
-            if not texto:
-                print(f"   ⛔ {nome}: sem artigo na Wikipédia")
-                continue
-            nomes = list(dict.fromkeys(n for n in (str(c.get(k) or "").strip() for k in ("nome_en", "cientifico", "nome"))
-                                       if len(n) >= 4))
-            livres = video.fotos_livres(nomes)
-            if livres < fotos:
-                print(f"   ⛔ {nome}: só {livres} fotos reais livres (preciso de {fotos})")
-                continue
-            print(f"   ✅ {nome}: {livres} fotos reais livres")
-            bons.append({"nome": nome[:28], "texto": texto, "nomes": nomes, "livres": livres})
-            if len(bons) >= precisa:
-                return bons
+    recentes, bons = pauta.recentes(), []
+    for c in lista:
+        nome = c["nome"].split(" (")[0]
+        # o nome vira "nome próprio" na comparação (um em comum já é repetido)
+        if checar_repetido and pauta.repetido("- " + " ".join(p[:1].upper() + p[1:] for p in nome.split()), recentes):
+            print(f"   🔁 {nome}: já saiu nos últimos 30 dias")
+            continue
+        nomes = list(dict.fromkeys(n for n in (c["nome_en"], c["cientifico"], nome) if len(n) >= 4))
+        livres = video.fotos_livres(nomes)
+        if livres < fotos:
+            print(f"   ⛔ {nome}: só {livres} fotos reais novas (preciso de {fotos})")
+            continue
+        texto = artigo_wikipedia(c["nome"]) or artigo_wikipedia(c["nome_en"])
+        if not texto:
+            print(f"   ⛔ {nome}: sem artigo na Wikipédia")
+            continue
+        print(f"   ✅ {nome}: {livres} fotos reais novas")
+        bons.append({"nome": nome[:36], "texto": texto, "nomes": nomes, "livres": livres})
+        if len(bons) >= precisa:
+            break
     return bons
 
 
@@ -606,11 +584,11 @@ def _cenas_do_item(c: dict, quantas: int) -> list[str]:
     return [f"item:{'|'.join(c['nomes'])}#{n}" for n in range(1, min(quantas, c["livres"]) + 1)]
 
 
-def gerar_com_fonte(pedido: str, usados: list[str], alta: str = "") -> dict:
+def gerar_com_fonte(lista: list[dict], usados: list[str]) -> dict:
     """Curiosidade do dia: um assunto só, escrito a partir do artigo da Wikipédia e com fotos reais dele."""
-    achados = candidatos(pedido, 6, 1, 8, alta)
+    achados = conferidos(lista, 1, 8)
     if not achados:
-        raise ValueError("Nenhum assunto com artigo e fotos livres.")
+        raise ValueError("Nenhum assunto desta categoria com artigo e fotos novas.")
     c = achados[0]
     r = gerar(f"{c['nome']}. Use SOMENTE fatos do ARTIGO abaixo (não acrescente número, data, nome ou história que não "
               f"esteja nele); escolha os 4 ou 5 fatos mais surpreendentes e conte com suas palavras. "
@@ -640,10 +618,10 @@ Responda SOMENTE com JSON: {{"titulo": "título de 4 a 8 palavras", "descricao":
 ORDEM_FALADA = [4, 2, 5, 3, 1]  # fora de ordem prende mais; o número 1 sempre fecha
 
 
-def gerar_ranking(tema: str, tela: list[str]) -> dict:
+def gerar_ranking(tema: str, tela: list[str], lista: list[dict]) -> dict:
     """Roteiro de ranking com 5 itens. 'ranking' guarda em que palavra da narração cada item começa."""
     pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
-    achados = candidatos(f"itens para o ranking '5 {tema}'", 12, 5, 3)
+    achados = conferidos(lista, 5, 3, checar_repetido=False)
     if len(achados) < 5:
         raise ValueError(f"Só {len(achados)} itens com artigo e fotos livres para '5 {tema}'.")
     # a lista vem do mais para o menos curioso: o 1º da lista é o número 1

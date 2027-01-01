@@ -5,6 +5,7 @@ Se nenhum responder, o vídeo segue como antes e fica um aviso no registro."""
 import base64
 import re
 import subprocess
+import time
 from pathlib import Path
 
 import requests
@@ -52,6 +53,8 @@ def _gemini(prompt: str, fotos: list[bytes]) -> dict:
             print(f"   (imagens conferidas pelo modelo {modelo})")
             return roteiro._json_do_texto(r.json()["candidates"][0]["content"]["parts"][0]["text"])
         erro = f"{modelo}: {r.status_code} {r.text[:160]}"
+        if "API key not valid" in r.text:
+            raise RuntimeError("a chave GEMINI_API_KEY guardada no GitHub não é válida")
         print(f"   visão indisponível em {erro}")
     raise RuntimeError(erro)
 
@@ -83,14 +86,22 @@ def _groq(prompt: str, fotos: list[bytes]) -> dict:
 def _blocos_groq(modelo: str, cab: dict, linhas: str, fotos: list[bytes]) -> list:
     import roteiro
     reprovadas = []
-    for ini in range(0, len(fotos), 5):  # o Groq aceita até 5 imagens por pedido
+    for ini in range(0, len(fotos), 3):  # o modelo aceita até 3 imagens por pedido
         conteudo = [{"type": "text", "text": linhas + f"\n\nAgora confira só as imagens {ini + 1} a "
-                     f"{min(ini + 5, len(fotos))}, enviadas abaixo nessa ordem (use esses números)."}]
+                     f"{min(ini + 3, len(fotos))}, enviadas abaixo nessa ordem (use esses números)."}]
         conteudo += [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(f).decode()}}
-                     for f in fotos[ini:ini + 5]]
-        r = requests.post(f"{roteiro.GROQ_URL}/chat/completions", headers=cab, timeout=120,
-                          json={"model": modelo, "messages": [{"role": "user", "content": conteudo}],
-                                "temperature": 0.1, "max_completion_tokens": 4000})
+                     for f in fotos[ini:ini + 3]]
+        corpo = {"model": modelo, "messages": [{"role": "user", "content": conteudo}], "temperature": 0.1,
+                 "max_completion_tokens": 400, "reasoning_effort": "none"}
+        for _ in range(5):
+            r = requests.post(f"{roteiro.GROQ_URL}/chat/completions", headers=cab, timeout=120, json=corpo)
+            if r.status_code == 400 and "reasoning" in r.text and "reasoning_effort" in corpo:
+                corpo.pop("reasoning_effort")
+                corpo["max_completion_tokens"] = 900
+            elif r.status_code == 429 and float(r.headers.get("retry-after") or 20) <= 70:
+                time.sleep(float(r.headers.get("retry-after") or 20) + 1)  # limite por minuto: espera a vez
+            else:
+                break
         r.raise_for_status()
         reprovadas += roteiro._json_do_texto(r.json()["choices"][0]["message"]["content"]).get("reprovadas", [])
     return reprovadas
