@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
+      max-parallel: 1   # um por vez: o plano grátis do Groq tem limite por minuto
       matrix:
         caso: [ranking, dia, laguna]
     env:
@@ -34,6 +35,7 @@ jobs:
       PUBLICAR_YOUTUBE: "nao"
       PUBLICAR_TIKTOK: "nao"
       FORMATO: curto
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -59,7 +61,7 @@ jobs:
         run: |
           touch /tmp/marca
           case "${{ matrix.caso }}" in
-            ranking) RANKING="lugares do mundo onde é proibido entrar" python main.py --formato curto --sem-publicar ;;
+            ranking) RANKING=0 python main.py --formato curto --sem-publicar ;;
             dia)     sed -i 's/^DIAS_DE_RANKING = .*/DIAS_DE_RANKING = ()/' pauta.py
                      python main.py --formato curto --sem-publicar ;;
             laguna)  python main.py --formato curto --sem-publicar \

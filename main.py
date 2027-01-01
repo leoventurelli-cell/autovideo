@@ -192,13 +192,6 @@ def _curiosidade() -> bool:
     return os.getenv("TIPO") == "curiosidade"
 
 
-# temas com muitas fotos reais, usados quando o Short do dia sai com poucas imagens diferentes
-# se o tema era de OVNI, tenta antes outros casos de OVNI que tenham mídia real (o registro de fotos usadas
-# garante que não volta nenhuma foto/vídeo que já saiu no canal)
-TEMAS_RESERVA_OVNI = [
-    "Os vídeos oficiais de UAP/OVNI divulgados pelo Pentágono (AARO) e o que cada um mostra (use os vídeos reais)",
-    "Casos de OVNI fotografados por militares e pilotos, com as fotos reais de cada caso",
-]
 def _alta() -> bool:
     return os.getenv("TIPO") == "alta"  # radar: Short extra quando um assunto explode fora do horário
 
@@ -318,51 +311,38 @@ def main():
             print(f"::error title=Pedido sem manchetes::{erro}")
             raise SystemExit(1)
     if not tema and not longo and (pauta.dia_de_ranking() or os.getenv("RANKING")):
-        ranking = os.getenv("RANKING") or pauta.ranking_do_dia()
-        print(f"🏆 Dia de ranking: 5 {ranking}")
-    elif not tema:  # automático: parte do que está em alta hoje no Brasil
-        print("📈 Olhando o que está em alta hoje (Google Trends + YouTube)...")
-        try:
-            import tendencias
-            escolha = tendencias.escolher_tema(args.formato, historico, evitar=historico[-1] if historico else "")
-            if escolha:
-                tema = tendencias.tema_com_contexto(escolha)
-                tendencia = escolha.get("tendencia")
-        except Exception:
-            traceback.print_exc()
+        n = os.getenv("RANKING")
+        ranking = pauta.RANKINGS[int(n)] if n else pauta.ranking_do_dia()
+        print(f"🏆 Dia de ranking: 5 {ranking[0]}")
 
     tema_do_pedido = tema  # texto final do pedido (com as manchetes), antes de qualquer troca de tema
 
     def escrever(tema):
-        """Roteiro normal. No automático, assunto dos últimos 30 dias ou de política não passa."""
-        gerar = gerador_roteiro.gerar_longo if longo else gerador_roteiro.gerar
-        if args.tema:
-            r = gerar(tema, historico)
+        """Roteiro. Pedido à mão segue o pedido; no automático, o assunto sai de pauta.py, com fonte e fotos conferidas."""
+        if tema or longo:
+            r = gerador_roteiro.gerar_longo(tema, historico) if longo else gerador_roteiro.gerar(tema, historico)
             igual = pauta.repetido(r.get("assunto", ""), pauta.recentes())
             if igual:
-                print(f"::warning title=Assunto repetido::Pedido à mão parecido com um vídeo recente: {igual}")
+                print(f"::warning title=Assunto repetido::Parecido com um vídeo recente: {igual}")
             return r
-        recentes, pedido = pauta.recentes(), tema
-        for tentativa in range(4):
-            r = gerar(pedido, recentes)
-            igual = pauta.repetido(r.get("assunto", ""), recentes)
-            politica = pauta.politica(r.get("assunto"), r.get("titulo"))
-            if not igual and not politica:
-                return r
-            motivo = "é política" if politica else f"repete: {igual}"
-            print(f"   🔁 '{r.get('assunto')}' {motivo}. Escolhendo outro...")
-            pedido = (f"{pauta.tema_do_dia(tentativa + 1)} NÃO use '{r.get('assunto')}'. No campo \"assunto\", "
-                      "escreva o nome próprio do animal, do lugar ou do caso.")
-        print("::warning title=Assunto repetido::A IA insistiu em assunto recente; usando o último.")
-        return r
+        if ranking:
+            try:
+                return gerador_roteiro.gerar_ranking(ranking[0], list(ranking[1:]))
+            except ValueError as erro:
+                print(f"::warning title=Ranking::{erro} Hoje sai uma curiosidade normal.")
+        for n in range(3):  # se a categoria de hoje não render, tenta a seguinte
+            try:
+                return gerador_roteiro.gerar_com_fonte(pauta.tema_do_dia(n + tentativa), historico, pauta.em_alta())
+            except ValueError as erro:
+                print(f"   {erro} Tentando outra categoria...")
+        raise RuntimeError("Nenhuma categoria rendeu assunto com fonte e fotos.")
+
+    tentativa = 0
 
     def produzir(tema, tendencia):
         video.CREDITOS.clear()
         print(f"🧠 Escrevendo o roteiro ({args.formato})...")
-        if ranking and not tema:
-            r = gerador_roteiro.gerar_ranking(ranking, pauta.recentes())
-        else:
-            r = escrever(tema)
+        r = escrever(tema)
         exata = re.search(r"NARRAÇÃO EXATA:\s*(.+?)\s*(?:CENAS FIXAS:|$)", tema or "", re.S)
         if exata and not longo:  # pedido manual com o texto já escrito e conferido: narra exatamente isso
             r["roteiro"] = exata.group(1).strip()
@@ -398,7 +378,8 @@ def main():
                 print(f"   ✏️  {campo} exato do pedido: {r[campo][:60]}")
         if not re.search(r"EXAT[OA]:", tema or ""):  # texto já conferido pelo dono não é mexido
             r = gerador_roteiro.revisar_textos(r, args.formato)  # português conferido antes de gravar
-        r = gerador_roteiro.revisar_cenas(r)  # cada foto tem que mostrar o que está sendo dito naquele trecho
+        if not r.get("fonte"):  # com fonte conferida, as cenas já são fotos reais do próprio assunto
+            r = gerador_roteiro.revisar_cenas(r)  # cada foto tem que mostrar o que está sendo dito naquele trecho
         # pedido à mão: a regra das fotos olha só o que foi pedido (as manchetes não mudam as imagens)
         pedido = args.tema if args.tema and tema == tema_do_pedido else tema
         if gerador_roteiro.modo_noticia(pedido) and "ILUSTRAÇÃO DE IA" not in pedido.upper():
@@ -446,15 +427,11 @@ def main():
         # Vale também para tema pedido à mão: sem fotos reais novas que combinem, troca de tema em vez de
         # tapar buraco com imagem genérica ou repetida.
         if not _alta():
-            reservas = pauta.temas_reserva()
-            ranking = None
-            texto = " " + " ".join(str(erro.r.get(k, "")) for k in ("titulo", "assunto")).lower() + " "
-            if any(p in texto for p in video.OVNI_TEMA):
-                reservas = TEMAS_RESERVA_OVNI + reservas
-            for n, reserva in enumerate(reservas[:3], 1):
-                print(f"::warning title=Poucas imagens::{erro} Tentativa {n}/3 com outro tema: {reserva}")
+            for tentativa in (1, 2, 3):
+                print(f"::warning title=Poucas imagens::{erro} Tentativa {tentativa}/3 com outro tema.")
+                ranking = None
                 try:
-                    r, pasta, final, inicios, tendencia = produzir(reserva, None)
+                    r, pasta, final, inicios, tendencia = produzir(None, None)
                     melhor = None
                     break
                 except video.PoucasImagens as outro:

@@ -64,19 +64,36 @@ def _groq(prompt: str, fotos: list[bytes]) -> dict:
     reprovadas = []
     if not modelos:
         raise RuntimeError("Groq sem modelo de visão")
-    linhas = prompt
+    print(f"   modelos de visão no Groq: {modelos}")
+    linhas, erro = prompt, ""
+    while modelos:
+        try:
+            reprovadas = _blocos_groq(modelos[0], cab, linhas, fotos)
+            break
+        except requests.HTTPError as e:
+            erro = f"{modelos[0]}: {e.response.status_code} {e.response.text[:200]}"
+            print(f"   visão indisponível em {erro}")
+            modelos = modelos[1:]
+    else:
+        raise RuntimeError(erro)
+    print(f"   (imagens conferidas pelo modelo {modelos[0]})")
+    return {"reprovadas": reprovadas}
+
+
+def _blocos_groq(modelo: str, cab: dict, linhas: str, fotos: list[bytes]) -> list:
+    import roteiro
+    reprovadas = []
     for ini in range(0, len(fotos), 5):  # o Groq aceita até 5 imagens por pedido
         conteudo = [{"type": "text", "text": linhas + f"\n\nAgora confira só as imagens {ini + 1} a "
                      f"{min(ini + 5, len(fotos))}, enviadas abaixo nessa ordem (use esses números)."}]
         conteudo += [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(f).decode()}}
                      for f in fotos[ini:ini + 5]]
         r = requests.post(f"{roteiro.GROQ_URL}/chat/completions", headers=cab, timeout=120,
-                          json={"model": modelos[0], "messages": [{"role": "user", "content": conteudo}],
+                          json={"model": modelo, "messages": [{"role": "user", "content": conteudo}],
                                 "temperature": 0.1, "max_completion_tokens": 4000})
         r.raise_for_status()
         reprovadas += roteiro._json_do_texto(r.json()["choices"][0]["message"]["content"]).get("reprovadas", [])
-    print(f"   (imagens conferidas pelo modelo {modelos[0]})")
-    return {"reprovadas": reprovadas}
+    return reprovadas
 
 
 def reprovar(itens: list[tuple[str, Path, str]], assunto: str, pasta: Path) -> dict[str, str]:

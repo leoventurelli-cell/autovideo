@@ -153,9 +153,18 @@ def _pedir_ao_groq(prompt: str) -> dict:
             corpo["response_format"] = {"type": "json_object"}
         r = requests.post(f"{GROQ_URL}/chat/completions",
                           headers={"Authorization": f"Bearer {config.GROQ_API_KEY}"}, json=corpo, timeout=180)
-        if r.status_code == 429 and esperas < 6:  # limite do plano grátis
-            esperas += 1
-            time.sleep(20)
+        if r.status_code == 429:  # limite do plano grátis
+            ultimo_erro = r.text[:300]
+            try:
+                espera = float(r.headers.get("retry-after") or 20)
+            except ValueError:
+                espera = 20
+            print(f"   ⏳ limite do Groq em {modelo} (pede {espera:.0f}s): {ultimo_erro[:220]}", flush=True)
+            if esperas < 6 and espera <= 90:
+                esperas += 1
+                time.sleep(espera + 1)
+            else:  # limite do dia (ou espera longa): passa para o próximo modelo em vez de ficar parado
+                candidatos, tentativa, esperas = candidatos[1:], 0, 0
             continue
         if r.status_code in (401, 403):
             raise RuntimeError("Groq recusou a chave. Confira o segredo GROQ_API_KEY (começa com 'gsk_').")
@@ -524,59 +533,144 @@ def revisar_cenas(dados: dict) -> dict:
     return dados
 
 
-# ───────────────────────── RANKING (Short de terça e sexta) ─────────────────────────
-PROMPT_RANKING = """Você é roteirista de Shorts de curiosidades em {idioma}. Escreva um RANKING: "5 {tema}".
+# ───────────────────────── ASSUNTO COM FONTE E FOTO ─────────────────────────
+# Antes de escrever, o programa confere: tem artigo na Wikipédia? tem foto real livre e ainda não usada?
+# não saiu nos últimos 30 dias? Só então escreve, e só com o que está no artigo.
+def artigo_wikipedia(titulo: str, limite: int = 3500) -> str:
+    """Texto do começo do artigo (português; se não houver, inglês). Vazio se não existir."""
+    import video
+    for lingua in ("pt", "en"):
+        try:
+            r = requests.get(f"https://{lingua}.wikipedia.org/w/api.php", headers=video.UA, timeout=30, params={
+                "action": "query", "titles": titulo, "prop": "extracts|pageprops", "explaintext": 1, "redirects": 1,
+                "format": "json", "formatversion": 2}).json()
+            pagina = (r.get("query", {}).get("pages") or [{}])[0]
+            texto = re.sub(r"\n{2,}", "\n", pagina.get("extract") or "").strip()
+            if len(texto) >= 400 and "disambiguation" not in pagina.get("pageprops", {}):
+                return texto[:limite]
+        except Exception as erro:
+            print(f"   Wikipédia indisponível para '{titulo}' ({erro})")
+    return ""
 
-Assuntos dos últimos 30 dias (não use nenhum destes como item): {usados}
+
+PROMPT_CANDIDATOS = """Você escolhe assuntos para um canal brasileiro de curiosidades.
+PEDIDO: {pedido}
+
+Assuntos dos últimos 30 dias (PROIBIDO repetir): {usados}
+{alta}
+Liste {quantos} candidatos REAIS e diferentes entre si, do mais curioso para o menos curioso. Cada um precisa ter artigo
+na Wikipédia e muitas fotos no Wikimedia Commons. Nada de política, saúde, guerra atual, crime ou morte recente.
+
+Responda SOMENTE com JSON: {{"candidatos": [{{"nome": "nome em português (até 24 letras)",
+ "artigo": "título exato do artigo na Wikipédia em português (ou em inglês, se não houver)",
+ "nome_en": "nome em inglês, como aparece em nomes de arquivo de foto",
+ "cientifico": "nome científico, só para animal ou planta; senão vazio"}}]}}"""
+
+
+def candidatos(pedido: str, quantos: int, precisa: int, fotos: int, alta: str = "") -> list[dict]:
+    """Assuntos que passaram em tudo: não repetidos, com artigo na Wikipédia e com fotos reais livres."""
+    import pauta
+    import video
+    pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
+    recentes, bons, vistos = pauta.recentes(), [], []
+    for _ in range(3):
+        d = pedir(PROMPT_CANDIDATOS.format(pedido=pedido, quantos=quantos, alta=alta,
+                                           usados=", ".join(recentes[-100:] + vistos) or "nenhum"))
+        for c in d.get("candidatos", []):
+            nome = str(c.get("nome") or "").strip()
+            if not nome or nome in vistos:
+                continue
+            vistos.append(nome)
+            # o nome vira "nome próprio" na comparação (um em comum já é repetido)
+            if pauta.repetido(f"- {nome.title()}", recentes) or pauta.politica(nome):
+                print(f"   🔁 {nome}: saiu nos últimos 30 dias (ou está fora do canal)")
+                continue
+            texto = artigo_wikipedia(str(c.get("artigo") or nome))
+            if not texto:
+                print(f"   ⛔ {nome}: sem artigo na Wikipédia")
+                continue
+            nomes = list(dict.fromkeys(n for n in (str(c.get(k) or "").strip() for k in ("nome_en", "cientifico", "nome"))
+                                       if len(n) >= 4))
+            livres = video.fotos_livres(nomes)
+            if livres < fotos:
+                print(f"   ⛔ {nome}: só {livres} fotos reais livres (preciso de {fotos})")
+                continue
+            print(f"   ✅ {nome}: {livres} fotos reais livres")
+            bons.append({"nome": nome[:28], "texto": texto, "nomes": nomes, "livres": livres})
+            if len(bons) >= precisa:
+                return bons
+    return bons
+
+
+def _cenas_do_item(c: dict, quantas: int) -> list[str]:
+    return [f"item:{'|'.join(c['nomes'])}#{n}" for n in range(1, min(quantas, c["livres"]) + 1)]
+
+
+def gerar_com_fonte(pedido: str, usados: list[str], alta: str = "") -> dict:
+    """Curiosidade do dia: um assunto só, escrito a partir do artigo da Wikipédia e com fotos reais dele."""
+    achados = candidatos(pedido, 6, 1, 8, alta)
+    if not achados:
+        raise ValueError("Nenhum assunto com artigo e fotos livres.")
+    c = achados[0]
+    r = gerar(f"{c['nome']}. Use SOMENTE fatos do ARTIGO abaixo (não acrescente número, data, nome ou história que não "
+              f"esteja nele); escolha os 4 ou 5 fatos mais surpreendentes e conte com suas palavras. "
+              f"ARTIGO DA WIKIPÉDIA: {c['texto']}", usados)
+    r["assunto"], r["cenas"], r["fonte"] = c["nome"], _cenas_do_item(c, 14), "Wikipédia"
+    return r
+
+
+# ───────────────────────── RANKING (Short de terça e sexta) ─────────────────────────
+PROMPT_RANKING = """Você é roteirista de Shorts de curiosidades em {idioma}. Escreva a narração de um RANKING: "5 {tema}".
+
+ITENS, na ordem em que serão FALADOS, com o artigo da Wikipédia de cada um:
+{itens}
 
 Regras:
-- 5 itens reais e famosos o bastante para terem foto na Wikipédia, cada um com NOME e (se for lugar) país.
-- Fale fora de ordem para prender: primeiro o 4, depois o 2, depois o 5, depois o 3, e o número 1 só no final.
-- "abertura": até 14 palavras; o fato mais impressionante ou uma pergunta, avisando que o número 1 surpreende.
-- "texto" de cada item: 24 a 30 palavras, começando por "Número X:" e o nome. Explique POR QUE ele merece a posição,
-  com um fato concreto e verdadeiro. Só fatos amplamente conhecidos; na dúvida sobre um número, não cite o número.
-- "fim": até 14 palavras: uma pergunta fácil de responder nos comentários (ex.: "Qual você colocaria em primeiro?").
-- Frases curtas, linguagem falada, sem emojis. Nada de política, saúde, crime ou tragédia recente.
-- "cenas" de cada item: 3 imagens, a 1ª sempre 'wiki:' + nome exato do artigo da Wikipédia daquele item; as outras
-  'commons:' + nome do item em inglês, ou termo de busca curto EM INGLÊS que mostre exatamente aquilo.
+- Use SOMENTE fatos dos artigos acima. Não acrescente número, data, nome, lei, multa ou história que não esteja neles.
+- "abertura": 10 a 14 palavras; o fato mais impressionante de um dos itens ou uma pergunta, e avise que o número 1
+  surpreende. Proibido "você sabia".
+- "textos": um por item, na mesma ordem, de 26 a 32 palavras, começando por "Número X:" e o nome. Conte UM fato
+  concreto e surpreendente que justifique a posição. Português natural, como se fala, em 2 frases curtas.
+- "fim": 8 a 14 palavras: uma pergunta fácil de responder nos comentários.
+- Sem emojis e sem exagero ("totalmente", "absolutamente").
 
-Responda SOMENTE com JSON:
-{{"assunto": "5 {tema}", "titulo": "título de 4 a 8 palavras",
- "titulo_tela": ["linha 1, até 16 letras", "linha 2, até 18 letras, com a palavra principal"],
- "descricao": "2 frases", "abertura": "...", "cena_abertura": "termo em inglês",
- "itens": [{{"posicao": 4, "nome": "nome curto (até 24 letras)", "texto": "Número 4: ...", "cenas": ["wiki:...", "...", "..."]}}],
- "fim": "...", "cena_fim": "termo em inglês"}}"""
+Responda SOMENTE com JSON: {{"titulo": "título de 4 a 8 palavras", "descricao": "2 frases",
+ "abertura": "...", "textos": ["Número 4: ...", "Número 2: ...", "Número 5: ...", "Número 3: ...", "Número 1: ..."],
+ "fim": "..."}}"""
+ORDEM_FALADA = [4, 2, 5, 3, 1]  # fora de ordem prende mais; o número 1 sempre fecha
 
 
-def gerar_ranking(tema: str, usados: list[str]) -> dict:
+def gerar_ranking(tema: str, tela: list[str]) -> dict:
     """Roteiro de ranking com 5 itens. 'ranking' guarda em que palavra da narração cada item começa."""
     pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
-    prompt = PROMPT_RANKING.format(idioma=config.IDIOMA, tema=tema, usados=", ".join(usados[-120:]) or "nenhum")
-    for tentativa in range(3):
+    achados = candidatos(f"itens para o ranking '5 {tema}'", 12, 5, 3)
+    if len(achados) < 5:
+        raise ValueError(f"Só {len(achados)} itens com artigo e fotos livres para '5 {tema}'.")
+    # a lista vem do mais para o menos curioso: o 1º da lista é o número 1
+    itens = [{**achados[p - 1], "posicao": p} for p in ORDEM_FALADA]
+    prompt = PROMPT_RANKING.format(idioma=config.IDIOMA, tema=tema, itens="\n\n".join(
+        f"Número {c['posicao']}: {c['nome']}\n{c['texto'][:1300]}" for c in itens))
+    for _ in range(3):
         d = pedir(prompt)
-        itens = [i for i in d.get("itens", []) if str(i.get("texto", "")).strip() and str(i.get("nome", "")).strip()]
-        posicoes = [int(i.get("posicao") or 0) for i in itens]
-        total = sum(len(str(i["texto"]).split()) for i in itens)
-        if sorted(posicoes) == [1, 2, 3, 4, 5] and total >= 95:
+        falas = [limpar_narracao(t) for t in d.get("textos", [])]
+        if len(falas) == 5 and sum(len(t.split()) for t in falas) >= 105:
             break
-        print(f"   ranking incompleto (posições {posicoes}, {total} palavras); pedindo de novo...")
+        print("   ranking curto ou incompleto; pedindo de novo...")
+        prompt += "\n\nATENÇÃO: mande os 5 textos, cada um com pelo menos 26 palavras."
     else:
-        raise ValueError("A IA não montou o ranking de 5 itens.")
-    itens.sort(key=lambda i: [4, 2, 5, 3, 1].index(int(i["posicao"])))  # o número 1 sempre fecha
-    textos = [limpar_narracao(d.get("abertura", ""))]
-    cenas, marcas = [str(d.get("cena_abertura") or itens[0]["cenas"][0])], []
-    for i in itens:
-        marcas.append({"posicao": int(i["posicao"]), "nome": str(i["nome"]).strip()[:28],
-                       "palavra": len(" ".join(textos).split())})
-        textos.append(limpar_narracao(i["texto"]))
-        cenas += [str(c).strip() for c in i.get("cenas", []) if str(c).strip()][:3]
+        raise ValueError("A IA não escreveu o ranking completo.")
+    textos, marcas = [limpar_narracao(d.get("abertura", ""))], []
+    for c, fala in zip(itens, falas):
+        if not re.match(r"n[úu]mero \d", fala, re.I):
+            fala = f"Número {c['posicao']}: {c['nome']}. {fala}"
+        marcas.append({"posicao": c["posicao"], "nome": c["nome"], "palavra": len(" ".join(textos).split()),
+                       "cenas": _cenas_do_item(c, 3)})
+        textos.append(fala)
     textos.append(limpar_narracao(d.get("fim", "")))
-    cenas.append(str(d.get("cena_fim") or cenas[-1]))
-    linhas = [str(x).strip().upper()[:22] for x in d.get("titulo_tela") or [] if str(x).strip()][:2]
-    return {"assunto": str(d.get("assunto") or f"5 {tema}"), "titulo": str(d.get("titulo") or f"5 {tema}")[:95],
-            "roteiro": " ".join(textos), "descricao": str(d.get("descricao", "")), "hashtags": ["#curiosidades"],
-            "cenas": cenas, "ranking": marcas,
-            "titulo_tela": linhas if len(linhas) == 2 else ["RANKING", tema.upper()[:22]]}
+    return {"assunto": f"5 {tema}: " + ", ".join(c["nome"] for c in achados[:5]),
+            "titulo": str(d.get("titulo") or f"5 {tema}")[:95], "roteiro": " ".join(textos),
+            "descricao": str(d.get("descricao", "")), "hashtags": ["#curiosidades"],
+            "cenas": [x for m in marcas for x in m["cenas"]], "ranking": marcas, "titulo_tela": tela, "fonte": "Wikipédia"}
 
 
 # ───────────────────────── REVISÃO FINAL DOS TEXTOS ─────────────────────────

@@ -65,7 +65,7 @@ def duracao(arquivo: Path) -> float:
 
 
 # ───────────────────────── clipes do Pexels ─────────────────────────
-def _buscar_pexels(termo: str, ja_usados: set, exigir_relevancia: bool = False) -> str | None:
+def _buscar_pexels(termo: str, ja_usados: set, exigir_relevancia: bool = False, todas: bool = False) -> str | None:
     r = requests.get(
         "https://api.pexels.com/videos/search",
         headers={"Authorization": config.PEXELS_API_KEY},
@@ -96,7 +96,9 @@ def _buscar_pexels(termo: str, ja_usados: set, exigir_relevancia: bool = False) 
     melhores = [v for _, v in ordenados[:2]]
     # o vídeo precisa mostrar pelo menos metade das palavras importantes da cena (ex.: 'military truck'
     # precisa de 'military' E 'truck'; 'radio telescope' precisa de 'telescope' e 'radio')
-    minimo = 3 * max(1, -(-len(palavras_termo) // 2))
+    minimo = 3 * (len(palavras_termo) if todas else max(1, -(-len(palavras_termo) // 2)))
+    if todas and not palavras_termo:
+        return None  # só palavras vagas ("people man"): qualquer vídeo serviria
     if exigir_relevancia and palavras_termo and nota(melhores[0]) < minimo:
         return None  # nenhum vídeo mostra de fato o que a cena pede
     escolhido = random.choice(melhores) if nota(melhores[0]) == nota(melhores[-1]) else melhores[0]
@@ -217,7 +219,7 @@ def _tem_palavra(texto: str, palavras) -> bool:
 
 
 def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
-                   excluir: tuple = ()) -> Path | None:
+                   excluir: tuple = (), contar: bool = False) -> Path | None:
     """Procura no Wikimedia Commons a FOTO ou o VÍDEO real do que a narração cita (ex.: o vídeo 'Gimbal'
     da Marinha americana, o prédio do Pentágono). O nome do arquivo precisa ter as palavras da busca.
     exigir: lista de grupos de palavras; o nome do arquivo precisa ter ao menos uma de CADA grupo
@@ -236,6 +238,7 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
     except Exception as erro:
         print(f"   Commons sem mídia para '{busca}' ({erro})")
         return None
+    quantas = 0
     for p in sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
         ii = (p.get("imageinfo") or [{}])[0]
         titulo = p.get("title", "")[5:]
@@ -253,6 +256,9 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         if video and ii.get("size", 0) > 80_000_000:
             continue
         if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
+            continue
+        if contar:
+            quantas += 1
             continue
         url = ii["url"] if video else (ii.get("thumburl") or ii["url"])
         # o endereço às vezes vem com "?utm_source=..." no fim: a extensão é a do arquivo, sem isso
@@ -282,6 +288,25 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         reservar_foto("commons", titulo)
         print(f"   {'🎞️  vídeo' if video else '🖼️  foto'} real do Commons para '{busca}': {titulo}")
         return destino
+    return quantas if contar else None
+
+
+# fotos do assunto: o nome do arquivo precisa trazer o nome do animal/lugar/caso; desenho e placa não servem
+ITEM_NAO_E = ("drawing", "illustration", "painting", "engraving", "sketch", "sign", "plaque", "skeleton", "statue",
+              "sculpture", "model", "replica", "poster", "book", "cover", "plate", "chart", "graph", "desenho", "gravura")
+
+
+def fotos_livres(nomes: list[str]) -> int:
+    """Quantas fotos/vídeos reais, livres e ainda não usados existem com um destes nomes no arquivo."""
+    return max((_midia_commons(n, Path("."), 0, exigir=[nomes], excluir=ITEM_NAO_E, contar=True) or 0
+                for n in nomes), default=0)
+
+
+def _foto_do_item(nomes: list[str], pasta: Path, i: int) -> Path | None:
+    for n in nomes:
+        achado = _midia_commons(n, pasta, i, exigir=[nomes], excluir=ITEM_NAO_E)
+        if achado:
+            return achado
     return None
 
 
@@ -471,11 +496,12 @@ def _pexels_reserva(descricao: str, usados: set, destino: Path) -> Path | None:
     (ex.: 'night vigil bonfire villagers' → 'night vigil bonfire'), em vez de repetir outra imagem."""
     import re as _re
     palavras = [w for w in _re.findall(r"[a-z]{3,}", _sem_acento(descricao)) if w not in _VAZIAS_PEXELS]
-    for termo in dict.fromkeys([" ".join(palavras[:3]), " ".join(palavras[:2]), " ".join(palavras[-2:])]):
+    # o vídeo tem que mostrar TODAS as palavras: aceitar uma só punha um casal sorrindo em vídeo de tornado
+    for termo in dict.fromkeys([" ".join(palavras[:3]), " ".join(palavras[:2])]):
         if not termo:
             continue
         try:
-            link = _buscar_pexels(termo, usados, exigir_relevancia=True)
+            link = _buscar_pexels(termo, usados, exigir_relevancia=True, todas=True)
             if not link:
                 continue
             with requests.get(link, stream=True, timeout=180) as r:
@@ -555,7 +581,7 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
     usados, clipes = set(), {}
     for i, termo in enumerate(unicos):
         prefixo = termo.split(":", 1)[0]
-        tipo, _, valor = termo.partition(":") if prefixo in ("wiki", "ia", "commons", "ovni") else ("", "", termo)
+        tipo, _, valor = termo.partition(":") if prefixo in ("wiki", "ia", "commons", "ovni", "item") else ("", "", termo)
         valor = valor.strip()
         if not tipo and any(p in f" {termo.lower()} " for p in IMAGINARIOS):
             tipo = "ia"  # banco de vídeo não tem ET/nave de verdade: desenha a cena (ou, se for OVNI, foto real)
@@ -563,6 +589,9 @@ def baixar_clipes(cenas: list[str], pasta: Path, so_reais: bool = False, ovni: b
             clipes[termo] = _ovni_real(valor if tipo == "ovni" else assunto, pasta, i)
             if not clipes[termo]:
                 print(f"   ⛔ '{termo}': nenhuma foto real de OVNI que ainda não tenha saído no canal")
+            continue
+        if tipo == "item":  # 'item:Axolotl|Axolote#2' → foto real daquele assunto, ou nada
+            clipes[termo] = _foto_do_item(valor.split("#")[0].split("|"), pasta, i)
             continue
         if tipo == "wiki":
             foto = pasta / f"clipe_{i}.jpg"
@@ -828,6 +857,26 @@ def _plano_curto(roteiro: dict, palavras: list[dict], total: float) -> list[tupl
     return [(c, max(fim - ini, 0.5)) for c, ini, fim in zip(cenas, cortes, cortes[1:])]
 
 
+def _inicio_dos_itens(roteiro: dict, palavras: list[dict]) -> list[float]:
+    # a narração conta as palavras do texto; a voz pode juntar ou separar alguma: ajusta pela proporção
+    escala = len(palavras) / max(1, len(roteiro["roteiro"].split()))
+    return [palavras[min(len(palavras) - 1, round(m["palavra"] * escala))]["inicio"] for m in roteiro["ranking"]]
+
+
+def _plano_ranking(roteiro: dict, palavras: list[dict], total: float, clipes: dict) -> list[tuple[str, float]]:
+    """Enquanto fala do item, só aparecem fotos DELE. Abertura e fim usam fotos do número 1."""
+    prontas = [[c for c in m["cenas"] if clipes.get(c)] for m in roteiro["ranking"]]
+    sem = [m["nome"] for m, p in zip(roteiro["ranking"], prontas) if not p]
+    if sem:
+        print(f"   ⛔ ranking sem foto real de: {', '.join(sem)}")
+        raise PoucasImagens(len(prontas) - len(sem))
+    inicios = _inicio_dos_itens(roteiro, palavras) + [total]
+    plano = [(prontas[1][-1], max(inicios[0], 0.5))]  # abre com uma foto do 2º item falado
+    for fotos, ini, fim in zip(prontas, inicios, inicios[1:]):
+        plano += [(f, (fim - ini) / len(fotos)) for f in fotos]
+    return plano
+
+
 def _plano_longo(roteiro: dict, inicios: list[float], total: float) -> list[tuple[str, float]]:
     """Longo: cada parte é picada em cenas de ~7s, alternando os termos daquela parte."""
     plano = []
@@ -1059,7 +1108,7 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
     comecar_video()
     _OVNI["do_caso"] = 0
     texto_todo = " " + " ".join([str(roteiro.get(k, "")) for k in ("titulo", "assunto", "roteiro")]).lower() + " "
-    ovni = any(p in texto_todo for p in OVNI_TEMA)
+    ovni = not roteiro.get("fonte") and any(p in texto_todo for p in OVNI_TEMA)  # com fonte, as fotos já são do caso
     assunto = str(roteiro.get("assunto") or roteiro.get("titulo") or "")
     if ovni and formato != "longo":  # abre com o OVNI de verdade: é o que segura o dedo nos 2 primeiros segundos
         plano = [("ovni:" + assunto, plano[0][1])] + plano[1:]
@@ -1077,6 +1126,9 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
             print(f"   ⛔ só {_OVNI['do_caso']} fotos/vídeos reais DESTE caso de OVNI (mínimo {MIN_OVNI_DO_CASO}): "
                   "o resto seria OVNI de outro lugar")
             raise PoucasImagens(_OVNI["do_caso"])
+
+    if roteiro.get("ranking") and formato != "longo":
+        plano = _plano_ranking(roteiro, palavras, total, clipes)
 
     print("✂️  Preparando cenas...")
     lista = pasta / "cenas.txt"
@@ -1096,11 +1148,8 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
     legendas = pasta / "legendas.ass"
     ranking = None
     if roteiro.get("ranking") and formato != "longo":
-        # a narração conta as palavras do texto; a voz pode juntar ou separar alguma: ajusta pela proporção
-        escala = len(palavras) / max(1, len(roteiro["roteiro"].split()))
         ranking = {"titulo": roteiro["titulo_tela"], "itens": [
-            (palavras[min(len(palavras) - 1, round(m["palavra"] * escala))]["inicio"], m["posicao"], m["nome"])
-            for m in roteiro["ranking"]]}
+            (ini, m["posicao"], m["nome"]) for ini, m in zip(_inicio_dos_itens(roteiro, palavras), roteiro["ranking"])]}
         titulos = None
     criar_legendas(palavras, legendas, titulos, ranking)
 

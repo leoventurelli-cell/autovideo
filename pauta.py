@@ -26,15 +26,21 @@ NICHO_CATEGORIAS = [  # uma por dia, em rodízio
     "HISTÓRIA: uma construção antiga que intriga engenheiros, com nome, país e época",
 ]
 
-RANKINGS = [
-    "lugares do mundo onde é proibido entrar", "animais com superpoderes reais",
-    "cidades abandonadas que ainda existem", "criaturas mais estranhas do fundo do mar",
-    "ilhas mais isoladas e misteriosas do mundo", "construções antigas que ainda intrigam engenheiros",
-    "animais mais resistentes do planeta", "lugares do Brasil que parecem de outro planeta",
-    "hotéis e castelos com fama de assombrados", "animais que quase ninguém sabe que existem",
-    "lagos mais estranhos do mundo", "desertos mais surpreendentes do planeta",
-    "cavernas mais impressionantes do mundo", "objetos históricos que intrigam os pesquisadores",
-    "aves mais inacreditáveis da natureza", "vulcões mais curiosos do mundo",
+RANKINGS = [  # (tema, linha 1 na tela, linha 2 na tela)
+    ("lugares do mundo onde é proibido entrar", "5 LUGARES ONDE É", "PROIBIDO ENTRAR"),
+    ("animais com superpoderes reais", "5 ANIMAIS COM", "SUPERPODERES"),
+    ("cidades abandonadas que ainda existem", "5 CIDADES", "ABANDONADAS"),
+    ("criaturas mais estranhas do fundo do mar", "5 CRIATURAS DO", "FUNDO DO MAR"),
+    ("ilhas mais isoladas do mundo", "5 ILHAS MAIS", "ISOLADAS"),
+    ("construções antigas que ainda intrigam engenheiros", "5 CONSTRUÇÕES", "INEXPLICÁVEIS?"),
+    ("animais mais resistentes do planeta", "5 ANIMAIS MAIS", "RESISTENTES"),
+    ("lugares do Brasil que parecem de outro planeta", "BRASIL: 5 LUGARES", "DE OUTRO MUNDO"),
+    ("castelos e hotéis com fama de assombrados", "5 LUGARES COM FAMA", "DE ASSOMBRADOS"),
+    ("animais raros que quase ninguém conhece", "5 ANIMAIS QUE VOCÊ", "NÃO CONHECE"),
+    ("lagos mais estranhos do mundo", "5 LAGOS MAIS", "ESTRANHOS"),
+    ("cavernas mais impressionantes do mundo", "5 CAVERNAS", "GIGANTES"),
+    ("aves mais inacreditáveis da natureza", "5 AVES", "INACREDITÁVEIS"),
+    ("vulcões mais curiosos do mundo", "5 VULCÕES MAIS", "CURIOSOS"),
 ]
 
 _POLITICA = (r"\b(lula|bolsonaro|trump|putin|biden|moro|mendon[çc]a|senad\w+|deputad\w+|vereador\w*|ministr\w+|minist[ée]rios?|"
@@ -113,7 +119,7 @@ def dia_de_ranking(hoje: date | None = None) -> bool:
     return (hoje or date.today()).weekday() in DIAS_DE_RANKING
 
 
-def ranking_do_dia(hoje: date | None = None) -> str:
+def ranking_do_dia(hoje: date | None = None) -> tuple[str, str, str]:
     hoje = hoje or date.today()
     n = hoje.toordinal() // 7 * len(DIAS_DE_RANKING) + sum(d < hoje.weekday() for d in DIAS_DE_RANKING)
     return RANKINGS[n % len(RANKINGS)]
@@ -126,6 +132,13 @@ def tema_do_dia(deslocamento: int = 0) -> str:
             "Nada de política, saúde, crime ou morte recente.")
 
 
-def temas_reserva() -> list[str]:
-    """Três categorias diferentes da de hoje, para quando o tema não tem boas imagens."""
-    return [tema_do_dia(n) for n in (1, 2, 3)]
+def em_alta() -> str:
+    """Buscas em alta hoje que não são política, saúde, esporte nem tragédia: servem de dica para a escolha."""
+    try:
+        import tendencias
+        buscas = [g["busca"] for g in tendencias.google_trends(40)
+                  if not fora_do_canal(g["busca"], *g["manchetes"]) and not tendencias._tragico(g["busca"], *g["manchetes"])]
+    except Exception:
+        return ""
+    return (f"Em alta hoje no Brasil: {', '.join(buscas[:15])}. Se UM destes tiver ligação direta com o pedido, "
+            "coloque-o em primeiro; se não tiver, ignore a lista.\n" if buscas else "")
