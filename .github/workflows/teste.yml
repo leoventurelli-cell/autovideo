@@ -1,11 +1,12 @@
 name: Teste (sem publicar)
 
+# (rode com calma: cada teste gasta a cota diária grátis do Groq, a mesma do vídeo do dia)
 # Roda só na cópia "menos-e-melhor". NADA é publicado e o main não é tocado.
 # Os resultados (vídeos, mosaicos e registros) ficam nos branches teste-resultado-ranking/-dia/-laguna.
 on:
   push:
     branches: [menos-e-melhor]
-    paths-ignore: ["teste_saida/**"]
+    paths: [.github/workflows/teste.yml]   # gasta cota de IA: só roda quando este arquivo muda, ou pelo botão
   workflow_dispatch:
 
 permissions:

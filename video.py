@@ -318,6 +318,8 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
             continue
         if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
             continue
+        if (exigir and excluir is ITEM_NAO_E) and mime not in VIDEO_MIME + ("image/jpeg", "image/webp"):
+            continue  # no Commons, PNG quase sempre é mapa, gráfico ou desenho; foto é JPEG
         if exigir and ii.get("height") and not 0.45 < ii.get("width", 0) / ii["height"] < 2.2:
             continue  # panorâmica: no Short vira uma tirinha no meio da tela
         if contar:
