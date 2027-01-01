@@ -589,6 +589,34 @@ def _cenas_do_item(c: dict, quantas: int) -> list[str]:
     return [f"item:{'|'.join(c['nomes'])}#{n}" for n in range(1, min(quantas, c["livres"]) + 1)]
 
 
+PROMPT_FONTE = """Você é checador de fatos. Abaixo estão trechos da narração de um vídeo e o ARTIGO que é a única fonte.
+
+ARTIGO(S):
+{artigo}
+
+TRECHOS:
+{trechos}
+
+Corrija SOMENTE afirmações que o artigo não sustenta (fato, número, data, comparação, superlativo ou exagero que não está
+lá): troque por um fato do artigo, com tamanho parecido. Perguntas, convite e ligações entre frases ficam iguais.
+Responda SOMENTE com JSON: {{"trechos": ["mesma quantidade de trechos, na mesma ordem"], "mudou": ["o que foi corrigido"]}}"""
+
+
+def conferir_com_artigo(trechos: list[str], artigo: str) -> list[str]:
+    pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
+    try:
+        d = pedir(PROMPT_FONTE.format(artigo=artigo, trechos=json.dumps(trechos, ensure_ascii=False)))
+        novos = [limpar_narracao(t) for t in d.get("trechos", [])]
+        if len(novos) == len(trechos) and all(len(n.split()) >= 0.7 * len(t.split()) for n, t in zip(novos, trechos)):
+            for m in d.get("mudou") or []:
+                print(f"   🔎 corrigido pela fonte: {str(m)[:160]}")
+            return novos
+        print("   ⚠️  a conferência com o artigo cortou demais; mantendo o texto")
+    except Exception as erro:
+        print(f"::warning title=Fatos::Não consegui conferir a narração com o artigo ({str(erro)[:150]}).")
+    return trechos
+
+
 def gerar_com_fonte(lista: list[dict], usados: list[str]) -> dict:
     """Curiosidade do dia: um assunto só, escrito a partir do artigo da Wikipédia e com fotos reais dele."""
     achados = conferidos(lista, 1, 8)
@@ -598,6 +626,7 @@ def gerar_com_fonte(lista: list[dict], usados: list[str]) -> dict:
     r = gerar(f"{c['nome']}. Use SOMENTE fatos do ARTIGO abaixo (não acrescente número, data, nome ou história que não "
               f"esteja nele); escolha os 4 ou 5 fatos mais surpreendentes e conte com suas palavras. "
               f"ARTIGO DA WIKIPÉDIA: {c['texto']}", usados)
+    r["roteiro"] = conferir_com_artigo([r["roteiro"]], c["texto"])[0]
     r["assunto"], r["cenas"], r["fonte"] = c["nome"], _cenas_do_item(c, 14), "Wikipédia"
     return r
 
@@ -642,14 +671,17 @@ def gerar_ranking(tema: str, tela: list[str], lista: list[dict]) -> dict:
         prompt += "\n\nATENÇÃO: mande os 5 textos, cada um com pelo menos 26 palavras."
     else:
         raise ValueError("A IA não escreveu o ranking completo.")
-    textos, marcas = [limpar_narracao(d.get("abertura", ""))], []
+    abertura, *falas, fim = conferir_com_artigo([limpar_narracao(d.get("abertura", "")), *falas,
+                                                 limpar_narracao(d.get("fim", ""))],
+                                                "\n\n".join(f"{c['nome']}: {c['texto'][:1300]}" for c in itens))
+    textos, marcas = [abertura], []
     for c, fala in zip(itens, falas):
         if not re.match(r"n[úu]mero \d", fala, re.I):
             fala = f"Número {c['posicao']}: {c['nome']}. {fala}"
         marcas.append({"posicao": c["posicao"], "nome": c["nome"], "palavra": len(" ".join(textos).split()),
                        "cenas": _cenas_do_item(c, 3)})
         textos.append(fala)
-    textos.append(limpar_narracao(d.get("fim", "")))
+    textos.append(fim)
     return {"assunto": f"5 {tema}: " + ", ".join(c["nome"] for c in achados[:5]),
             "titulo": str(d.get("titulo") or f"5 {tema}")[:95], "roteiro": " ".join(textos),
             "descricao": str(d.get("descricao", "")), "hashtags": ["#curiosidades"],

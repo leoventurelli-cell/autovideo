@@ -218,8 +218,54 @@ def _tem_palavra(texto: str, palavras) -> bool:
     return any(f" {_sem_acento(p).strip()} " in t for p in palavras)
 
 
+_LISTAS: dict[str, list] = {}  # o que o Wikimedia já respondeu nesta execução (não pergunta duas vezes)
+_II = {"prop": "imageinfo", "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920,
+       "action": "query", "format": "json", "formatversion": 2}
+
+
+def _pesquisar_commons(busca: str) -> list[dict]:
+    """Pesquisa do Commons. Às vezes ela responde "ocupado": espera um pouco e tenta mais uma vez."""
+    if busca not in _LISTAS:
+        for espera in (0, 6):
+            time.sleep(espera)
+            r = _get_commons("https://commons.wikimedia.org/w/api.php", params={
+                **_II, "generator": "search", "gsrnamespace": 6, "gsrlimit": 40, "gsrsearch": busca}).json()
+            if "error" not in r:
+                break
+        else:
+            print(f"   ⏳ pesquisa do Commons ocupada para '{busca}'")
+            return []  # não guarda: daqui a pouco pode responder
+        _LISTAS[busca] = sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99))
+    return _LISTAS[busca]
+
+
+def _paginas_do_assunto(nome: str) -> list[dict]:
+    """Fotos do assunto SEM usar a pesquisa: a categoria dele no Commons e as imagens do artigo na Wikipédia."""
+    chave = "categoria:" + nome
+    if chave not in _LISTAS:
+        achadas, vistos = [], set()
+        for site, extra in (("commons.wikimedia.org", {"generator": "categorymembers", "gcmtype": "file", "gcmlimit": 50,
+                                                       "gcmtitle": f"Category:{nome}"}),
+                            ("en.wikipedia.org", {"generator": "images", "titles": nome, "gimlimit": 50, "redirects": 1}),
+                            ("pt.wikipedia.org", {"generator": "images", "titles": nome, "gimlimit": 50, "redirects": 1})):
+            try:
+                time.sleep(0.3)
+                r = _get_commons(f"https://{site}/w/api.php", params={**_II, **extra}).json()
+            except Exception as erro:
+                print(f"   {site} sem resposta para '{nome}' ({erro})")
+                continue
+            for p in r.get("query", {}).get("pages", []):
+                ii = (p.get("imageinfo") or [{}])[0]
+                titulo = p.get("title", ":").split(":", 1)[1]
+                if titulo not in vistos and "/wikipedia/commons/" in ii.get("url", ""):  # só licença livre
+                    vistos.add(titulo)
+                    achadas.append({**p, "title": "File:" + titulo, "da_categoria": site.startswith("commons")})
+        _LISTAS[chave] = achadas
+    return _LISTAS[chave]
+
+
 def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
-                   excluir: tuple = (), contar: bool = False) -> Path | None:
+                   excluir: tuple = (), contar: bool = False, de_categoria: bool = False) -> Path | None:
     """Procura no Wikimedia Commons a FOTO ou o VÍDEO real do que a narração cita (ex.: o vídeo 'Gimbal'
     da Marinha americana, o prédio do Pentágono). O nome do arquivo precisa ter as palavras da busca.
     exigir: lista de grupos de palavras; o nome do arquivo precisa ter ao menos uma de CADA grupo
@@ -230,21 +276,16 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
     if len(palavras) < 2 and not exigir:
         return None  # uma palavra só é vaga demais (ex.: 'Colares' trazia a cidade de Portugal)
     minimo = len(palavras) if len(palavras) <= 2 else -(-len(palavras) // 2)
-    try:
-        for espera in (0, 5, 15, 30):  # "muitos pedidos" às vezes vem com resposta 200 e um erro dentro
-            time.sleep(espera or 0.5)
-            r = _get_commons("https://commons.wikimedia.org/w/api.php", params={
-                "action": "query", "format": "json", "formatversion": 2, "generator": "search", "gsrnamespace": 6,
-                "gsrlimit": 40, "gsrsearch": busca, "prop": "imageinfo",
-                "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920}).json()
-            if "error" not in r:
-                break
-            print(f"   ⏳ Commons: {str(r['error'].get('code') or r['error'])[:80]}")
-    except Exception as erro:
-        print(f"   Commons sem mídia para '{busca}' ({erro})")
-        return None
+    if de_categoria:
+        paginas, exigir = _paginas_do_assunto(busca), exigir or [[busca]]
+    else:
+        try:
+            paginas = _pesquisar_commons(busca)
+        except Exception as erro:
+            print(f"   Commons sem mídia para '{busca}' ({erro})")
+            return None
     quantas = 0
-    for p in sorted(r.get("query", {}).get("pages", []), key=lambda p: p.get("index", 99)):
+    for p in paginas:
         ii = (p.get("imageinfo") or [{}])[0]
         titulo = p.get("title", "")[5:]
         mime = ii.get("mime", "")
@@ -253,7 +294,9 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         if foto_ja_usada("commons", titulo) or titulo in _NAO_ABREM:
             continue  # já apareceu em algum vídeo do canal (nunca repete) ou já falhou antes
         if exigir:
-            if not all(_tem_palavra(titulo, grupo) for grupo in exigir) or _tem_palavra(titulo, excluir):
+            if not (p.get("da_categoria") or all(_tem_palavra(titulo, grupo) for grupo in exigir)):
+                continue
+            if _tem_palavra(titulo, excluir):
                 continue
         elif sum(w in _sem_acento(titulo) for w in palavras) < minimo:
             continue  # resultado que não é do assunto
@@ -307,16 +350,20 @@ ITEM_NAO_E = ("drawing", "illustration", "painting", "engraving", "sketch", "sig
 
 
 def fotos_livres(nomes: list[str]) -> int:
-    """Quantas fotos/vídeos reais, livres e ainda não usados existem com um destes nomes no arquivo."""
-    return max((_midia_commons(n, Path("."), 0, exigir=[nomes], excluir=ITEM_NAO_E, contar=True) or 0
-                for n in nomes), default=0)
+    """Quantas fotos/vídeos reais, livres e ainda não usados existem do assunto."""
+    def contar(**kw):
+        return max((_midia_commons(n, Path("."), 0, exigir=[nomes], excluir=ITEM_NAO_E, contar=True, **kw) or 0
+                    for n in nomes), default=0)
+    quantas = contar(de_categoria=True)
+    return quantas if quantas >= 8 else max(quantas, contar())
 
 
 def _foto_do_item(nomes: list[str], pasta: Path, i: int) -> Path | None:
-    for n in nomes:
-        achado = _midia_commons(n, pasta, i, exigir=[nomes], excluir=ITEM_NAO_E)
-        if achado:
-            return achado
+    for de_categoria in (True, False):
+        for n in nomes:
+            achado = _midia_commons(n, pasta, i, exigir=[nomes], excluir=ITEM_NAO_E, de_categoria=de_categoria)
+            if achado:
+                return achado
     return None
 
 
