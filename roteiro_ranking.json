@@ -1,0 +1,111 @@
+{
+  "assunto": "5 construções antigas que impressionam engenheiros: Göbekli Tepe, Sacsayhuamán, Lalibela, Derinkuyu, Sigiriya",
+  "titulo": "Construções Antigas que ENFRENTAM Engenheiros",
+  "roteiro": "Descubra quais construções antigas deixam engenheiros boquiabertos, e o número 1 realmente surpreende. Número 4: Derinkuyu, a cidade subterrânea de Derinkuyu possui múltiplos níveis, com cozinhas, lojas de alimentos e espaço para famílias e animais, servindo como refúgio cristão. Era usada para escapar de ataques. Número 2: Sacsayhuamán, a fortaleza inca foi iniciada por Pachacuti antes de 1438 e se ergue a 3.700 metros, impressionando pela magnitude das pedras gigantes. Ainda hoje oferece vista panorâmica de Cusco. Número 5: Sigiriya, construída pelo rei Kasyapa, a fortaleza ergue‑se 180 metros sobre a rocha e foi projetada como leão agachado. Seu complexo de jardins usa hidráulica de gravidade que ainda funciona. Número 3: Lalibela, as igrejas foram escavadas na rocha entre os séculos VII e XIII, sob o rei Gebre Meskel Lalibela, e ficam a 2.500 metros de altitude. Simbolizam Jerusalém. Número 1: Göbekli Tepe, o sítio apresenta círculos monumentais com pilares de até 15 metros, decorados com relevos de animais selvagens, datando de 9500 a 8000 a.C., surpreendendo arqueólogos. Qual dessas maravilhas você gostaria de visitar primeiro?",
+  "descricao": "Descubra as construções antigas que fazem engenheiros dizerem ‘Uau!’ 🏗️\n\nGöbekli Tepe, com pilares de 15 metros datados de 9500 a.C.; Sacsayhuamán, a fortaleza inca a 3.700 metros construída antes de 1438; e Derinkuyu, a cidade subterrânea com múltiplos níveis usada por cristãos para fugir de invasões.\n\nQual dessas maravilhas você sonha em visitar? 🌍\n\nSe você curte mistérios antigos, já conhece o canal Curiosidades Ocultas? Inscreva-se e venha descobrir mais!",
+  "hashtags": [
+    "#curiosidades",
+    "#vocesabia"
+  ],
+  "cenas": [
+    "item:Derinkuyu#1",
+    "item:Derinkuyu#2",
+    "item:Derinkuyu#3",
+    "item:Sacsayhuamán#1",
+    "item:Sacsayhuamán#2",
+    "item:Sacsayhuamán#3",
+    "item:Sigiriya#1",
+    "item:Sigiriya#2",
+    "item:Sigiriya#3",
+    "item:Lalibela#1",
+    "item:Lalibela#2",
+    "item:Lalibela#3",
+    "item:Göbekli Tepe#1",
+    "item:Göbekli Tepe#2",
+    "item:Göbekli Tepe#3"
+  ],
+  "ranking": [
+    {
+      "posicao": 4,
+      "nome": "Derinkuyu",
+      "palavra": 13,
+      "cenas": [
+        "item:Derinkuyu#1",
+        "item:Derinkuyu#2",
+        "item:Derinkuyu#3"
+      ]
+    },
+    {
+      "posicao": 2,
+      "nome": "Sacsayhuamán",
+      "palavra": 45,
+      "cenas": [
+        "item:Sacsayhuamán#1",
+        "item:Sacsayhuamán#2",
+        "item:Sacsayhuamán#3"
+      ]
+    },
+    {
+      "posicao": 5,
+      "nome": "Sigiriya",
+      "palavra": 77,
+      "cenas": [
+        "item:Sigiriya#1",
+        "item:Sigiriya#2",
+        "item:Sigiriya#3"
+      ]
+    },
+    {
+      "posicao": 3,
+      "nome": "Lalibela",
+      "palavra": 109,
+      "cenas": [
+        "item:Lalibela#1",
+        "item:Lalibela#2",
+        "item:Lalibela#3"
+      ]
+    },
+    {
+      "posicao": 1,
+      "nome": "Göbekli Tepe",
+      "palavra": 139,
+      "cenas": [
+        "item:Göbekli Tepe#1",
+        "item:Göbekli Tepe#2",
+        "item:Göbekli Tepe#3"
+      ]
+    }
+  ],
+  "titulo_tela": [
+    "5 CONSTRUÇÕES QUE",
+    "IMPRESSIONAM"
+  ],
+  "fonte": "Wikipédia",
+  "legenda_tiktok": "Você sabia que uma cidade inteira está sob terra? ⛏️\nQual construção antiga te surpreende mais?",
+  "hashtags_tiktok": [
+    "#curiosidades",
+    "#fyp",
+    "#GöbekliTepe",
+    "#Sacsayhuaman",
+    "#Derinkuyu",
+    "#mistérios"
+  ],
+  "tags_youtube": [
+    "Göbekli Tepe",
+    "Derinkuyu",
+    "Sacsayhuamán",
+    "Lalibela",
+    "Sigiriya",
+    "construções antigas",
+    "engenharia histórica",
+    "maravilhas da antiguidade",
+    "turismo arqueológico",
+    "civilizações antigas",
+    "arquitetura pré‑histórica",
+    "mistérios históricos",
+    "curiosidades da história"
+  ],
+  "texto_capa": "ENGENHARIA IMPRESSIONANTE",
+  "prompt_capa": "A dramatic close‑up of ancient stone pillars from Göbekli Tepe, illuminated with cinematic lighting",
+  "titulo_short": "Construções que ENFRENTAM Engenheiros"
+}

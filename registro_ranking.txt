@@ -1,0 +1,54 @@
+🏆 Dia de ranking: 5 construções antigas que impressionam engenheiros
+🧠 Escrevendo o roteiro (curto)...
+   ✅ Göbekli Tepe: 30 fotos reais novas
+   ✅ Sacsayhuamán: 9 fotos reais novas
+   ✅ Lalibela: 54 fotos reais novas
+   ⏳ pesquisa do Commons ocupada para 'Kailasa Temple Ellora'
+   ⛔ Templo de Kailasa: só 1 fotos reais novas (preciso de 3)
+   ✅ Derinkuyu: 20 fotos reais novas
+   ✅ Sigiriya: 47 fotos reais novas
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 1046s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 200000, Requested 2421. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 1046s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 200000, Requested 2421. Please
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   🔎 corrigido pela fonte: Corrigido o trecho de Göbekli Tepe: o artigo afirma que o 'tel' (colina/montículo) tem 15 metros de altura, não os 'pilares'. O trecho original atribuía a altur
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 639s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199996, Requested 1483. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 645s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199996, Requested 1497. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 537s): {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199991, Requested 1250. Please tr
+   (roteiro escrito pelo modelo openai/gpt-oss-20b no Groq)
+   ✨ título viral: Construções Antigas que ENFRENTAM Engenheiros
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 448s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199991, Requested 1046. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 433s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199991, Requested 1011. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 328s): {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199985, Requested 774. Please try
+   (roteiro escrito pelo modelo openai/gpt-oss-20b no Groq)
+   ✍️  corrigido em roteiro: 'Descubra quais construções antigas deixam engenheiros boquia' → 'Descubra quais construções antigas deixam engenheiros boquia'
+   → Construções Antigas que ENFRENTAM Engenheiros
+🎙️  Gravando a narração...
+🎬 Baixando clipes (15 temas, 15 cenas)...
+   🖼️  foto real do Commons para 'Derinkuyu': Catholic Church Derinkuyu Turkey - panoramio - Chanilim714 (1).jpg
+   🖼️  foto real do Commons para 'Derinkuyu': Derinkuyu-25-Rainbow-Demon.jpg
+   🖼️  foto real do Commons para 'Derinkuyu': Derinkuyu staircase.jpg
+   🖼️  foto real do Commons para 'Sacsayhuamán': Sacsayhuamán, Cusco, Perú, 2015-07-31, DD 27.JPG
+   🖼️  foto real do Commons para 'Sacsayhuamán': Sacsayhuaman-c04.jpg
+   🖼️  foto real do Commons para 'Sacsayhuamán': Sacsayhuamán, Cusco, Perú, 2015-07-31, DD 21.JPG
+   🖼️  foto real do Commons para 'Sigiriya': Sigiriya (141688197).jpeg
+   🖼️  foto real do Commons para 'Sigiriya': Sigiriya gardens 1.jpg
+   🖼️  foto real do Commons para 'Sigiriya': SriLanka Sigiriya gardens.jpg
+   🖼️  foto real do Commons para 'Lalibela': Lalibela, san giorgio, esterno 24.jpg
+   🖼️  foto real do Commons para 'Lalibela': Priest of rock-Hewn Churches of Lalibela, a high place of Ethiopian Christianity, still today a place of pilmigrage and devotion..jpg
+   🖼️  foto real do Commons para 'Lalibela': Lalibela (6821635627).jpg
+   🖼️  foto real do Commons para 'Göbekli Tepe': Göbekli Tepe, Urfa.jpg
+   🖼️  foto real do Commons para 'Göbekli Tepe': Vulture Stone, Gobekli Tepe, Sanliurfa, South-east Anatolia, Turkey (cropped).jpg
+   🖼️  foto real do Commons para 'Göbekli Tepe': Göbekli Tepe Pillar.JPG
+   ⚠️  Gemini não conferiu as imagens (a chave GEMINI_API_KEY guardada no GitHub não é válida)
+   modelos de visão no Groq: ['qwen/qwen3.8-27b']
+   visão indisponível em qwen/qwen3.8-27b: 429 {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199924, Reque
+   ⚠️  Groq não conferiu as imagens (qwen/qwen3.8-27b: 429 {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 2000)
+::warning title=Imagens::Ninguém conseguiu conferir as imagens deste vídeo; vale olhar antes de divulgar.
+   🖼️  15 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de ciência pronta
+   📒 15 fotos/vídeos anotados como usados (total: 2071)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2027-01-01_1618_5-construcoes-antigas-que-impressionam-e/construcoes-antigas-que-enfrentam-engenh.mp4 (1.2 min)
