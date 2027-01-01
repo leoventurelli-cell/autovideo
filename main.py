@@ -318,6 +318,13 @@ def main():
         tema = _pergunta_curiosa(historico)
     else:
         tema = args.tema or (None if longo else _proximo_tema_da_lista())
+    if args.tema:  # pedido do painel: lê as manchetes do assunto antes do roteiro, como o automático
+        import tendencias
+        try:
+            tema = tendencias.contexto_do_pedido(args.tema)
+        except tendencias.PedidoSemManchetes as erro:
+            print(f"::error title=Pedido sem manchetes::{erro}")
+            raise SystemExit(1)
     if not tema:  # automático: parte do que está em alta hoje no Brasil
         print("📈 Olhando o que está em alta hoje (Google Trends + YouTube)...")
         try:
@@ -328,6 +335,8 @@ def main():
                 tendencia = escolha.get("tendencia")
         except Exception:
             traceback.print_exc()
+
+    tema_do_pedido = tema  # texto final do pedido (com as manchetes), antes de qualquer troca de tema
 
     def produzir(tema, tendencia):
         video.CREDITOS.clear()
@@ -367,7 +376,9 @@ def main():
                 r[campo] = m.group(1).strip()
                 print(f"   ✏️  {campo} exato do pedido: {r[campo][:60]}")
         r = gerador_roteiro.revisar_cenas(r)  # cada foto tem que mostrar o que está sendo dito naquele trecho
-        if gerador_roteiro.modo_noticia(tema) and "ILUSTRAÇÃO DE IA" not in tema.upper():
+        # pedido à mão: a regra das fotos olha só o que foi pedido (as manchetes não mudam as imagens)
+        pedido = args.tema if args.tema and tema == tema_do_pedido else tema
+        if gerador_roteiro.modo_noticia(pedido) and "ILUSTRAÇÃO DE IA" not in pedido.upper():
             r["so_fotos_reais"] = True  # notícia: só fotos reais do assunto, nada de imagem genérica
         fixas = re.search(r"CENAS FIXAS:\s*(.+)$", tema or "", re.S)
         if fixas and not longo:  # pedido manual com as imagens exatas, na ordem (separadas por |)

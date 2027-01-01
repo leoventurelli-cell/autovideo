@@ -6,6 +6,8 @@ apoiado nas manchetes do dia (para não inventar detalhes do acontecimento).
 import json
 import re
 import xml.etree.ElementTree as ET
+from datetime import datetime
+from email.utils import parsedate_to_datetime
 
 import requests
 
@@ -403,6 +405,155 @@ def tema_com_contexto(escolha: dict) -> str:
                       + " | ".join(escolha["manchetes"]))
     partes.append("Aprofunde com fatos históricos/científicos conhecidos e verificáveis; não invente detalhes.")
     return " ".join(partes)
+
+
+# ───────────────────────── PEDIDO FEITO À MÃO (painel) ─────────────────────────
+class PedidoSemManchetes(RuntimeError):
+    """Pedido de notícia de hoje sem nenhuma manchete para confirmar: melhor não publicar do que inventar."""
+
+
+PROMPT_BUSCA = """Hoje é {hoje}. O dono de um canal brasileiro pediu um vídeo com este texto (pode ter erros de digitação):
+"{pedido}"
+
+Escreva buscas para achar no Google Notícias as manchetes deste assunto: corrija a digitação e use só as palavras
+essenciais (nomes, lugar, o que aconteceu), de 2 a 5 palavras, da mais específica para a mais ampla.
+Não acrescente nomes, lugares ou fatos que não estão no pedido.
+"noticia_atual" é true se o pedido fala de algo que acabou de acontecer ou está acontecendo; false se for curiosidade,
+ciência, história ou pergunta que não depende do noticiário.
+
+Responda SOMENTE com JSON: {{"buscas": ["busca 1", "busca 2", "busca 3"], "noticia_atual": true}}"""
+
+PROMPT_CONFERIR = """Hoje é {hoje}. O dono de um canal brasileiro pediu um vídeo com este texto (pode ter erros de digitação):
+"{pedido}"
+
+Manchetes encontradas agora no Google Notícias (veículo e data entre parênteses):
+{lista}
+
+1) Escolha as manchetes que falam EXATAMENTE do acontecimento pedido (mesma pessoa, lugar e fato), no máximo 6.
+   Prefira as mais novas e as de veículos conhecidos. Se duas se contradizem, fique com a mais nova.
+   Não escolha caso antigo parecido nem outro assunto que só tem palavras em comum.
+2) Diga o tipo do pedido:
+   "noticia" = o vídeo pedido é sobre esse acontecimento atual;
+   "homenagem" = morte recente de pessoa famosa por causa natural;
+   "nenhum" = curiosidade, ciência, história ou pergunta que não depende do noticiário, mesmo que haja manchetes.
+
+Responda SOMENTE com JSON: {{"tipo": "noticia, homenagem ou nenhum", "manchetes": [números das escolhidas]}}"""
+
+# marcas do pedido com texto pronto: main.py lê o que vem depois delas, então as manchetes entram sempre ANTES
+_MARCAS = r"TÍTULO EXATO:|CAPA:|DESCRIÇÃO EXATA:|LEGENDA EXATA:|NARRAÇÃO EXATA:|CENAS FIXAS:"
+
+
+def _buscar_manchetes(busca: str, dias: int, limite: int = 12) -> list[tuple]:
+    """Manchetes do Google Notícias Brasil para uma busca: [(data, 'título (veículo, dd/mm)')]."""
+    r = requests.get(_GN + requests.utils.quote(f"{busca} when:{dias}d"), headers=CAB, timeout=30)
+    r.raise_for_status()
+    itens = []
+    for item in list(ET.fromstring(r.content).iter("item"))[:limite]:
+        titulo = re.sub(r"\s+", " ", item.findtext("title") or "").strip()
+        fonte = (item.findtext("source") or "").strip()
+        if fonte and titulo.endswith(f" - {fonte}"):
+            titulo = titulo[: -len(fonte) - 3].strip()
+        if not titulo:
+            continue
+        try:
+            data = parsedate_to_datetime(item.findtext("pubDate") or "").astimezone()
+        except (TypeError, ValueError):
+            data = None
+        titulo = re.sub(f"({_MARCAS})", lambda m: m.group(1)[:-1] + " -", titulo)
+        detalhe = ", ".join(x for x in (fonte, f"{data:%d/%m}" if data else "") if x)
+        itens.append((data, f"{titulo} ({detalhe})" if detalhe else titulo))
+    return itens
+
+
+def manchetes_do_assunto(buscas: list[str]) -> tuple[list[str], bool]:
+    """Junta as manchetes das buscas (2 dias; se achar pouco, 7 dias), da mais nova para a mais antiga.
+    Devolve também se o Google Notícias respondeu."""
+    achadas, respondeu = {}, False
+    for dias in (2, 7):
+        for busca in buscas:
+            try:
+                for data, texto in _buscar_manchetes(busca, dias):
+                    achadas.setdefault(texto, data)
+                respondeu = True
+            except Exception as erro:
+                print(f"   Google Notícias indisponível para '{busca}' ({erro})")
+        if len(achadas) >= 3:
+            break
+    ordem = sorted(achadas, key=lambda t: achadas[t].timestamp() if achadas[t] else 0, reverse=True)
+    return ordem[:25], respondeu
+
+
+def contexto_do_pedido(pedido: str) -> str:
+    """Pedido feito à mão: busca as manchetes do assunto ANTES do roteiro, como o modo automático faz.
+    Notícia → devolve o pedido com as manchetes (liga a checagem de fatos). Curiosidade → devolve o pedido igual.
+    Notícia de hoje sem manchete nenhuma e sem fatos no pedido → PedidoSemManchetes (não inventa)."""
+    if "NARRAÇÃO EXATA:" in pedido:
+        print("   📝 pedido com narração exata: usando o texto do pedido, sem buscar manchetes")
+        return pedido
+    if not (config.GROQ_API_KEY or config.GEMINI_API_KEY):
+        return pedido
+    import roteiro
+    pedir = roteiro._pedir_ao_groq if config.GROQ_API_KEY else roteiro._pedir_ao_gemini
+    marca = re.search(_MARCAS, pedido)
+    base = (pedido[:marca.start()] if marca else pedido).strip()
+    exatos = pedido[marca.start():].strip() if marca else ""
+    assunto = base or pedido
+    hoje = f"{datetime.now():%d/%m/%Y}"
+
+    print("📰 Buscando as manchetes do assunto no Google Notícias...")
+    atual = bool(re.search(r"\b(hoje|hj|ontem|agora|not[íi]cia|urgente|madrugada)\b", assunto, re.I))
+    buscas = []
+    try:
+        d = pedir(PROMPT_BUSCA.format(hoje=hoje, pedido=assunto[:1500]))
+        buscas = [str(b).strip() for b in d.get("buscas") or [] if str(b).strip()][:3]
+        atual = d.get("noticia_atual") is True
+    except Exception as erro:
+        print(f"   ⚠️ a IA não montou as buscas ({erro}); usando as palavras do pedido")
+    if not buscas:
+        buscas = [" ".join(re.findall(r"\w{4,}", assunto)[:5]) or assunto[:80]]
+    lista, respondeu = manchetes_do_assunto(buscas)
+    print(f"   buscas: {buscas} → {len(lista)} manchetes")
+
+    tipo, escolhidas = "nenhum", []
+    if lista:
+        try:
+            d = pedir(PROMPT_CONFERIR.format(hoje=hoje, pedido=assunto[:1500],
+                                             lista="\n".join(f"{i}. {t}" for i, t in enumerate(lista, 1))))
+            tipo = str(d.get("tipo", "")).lower()
+            numeros = [int(n) for n in d.get("manchetes") or [] if str(n).strip().isdigit()]
+            # a manchete vai sempre como o veículo escreveu: a IA só aponta o número
+            escolhidas = [lista[n - 1] for n in dict.fromkeys(numeros) if 1 <= n <= len(lista)][:6]
+        except Exception as erro:  # sem a IA para conferir: só as que têm 2+ palavras importantes do pedido
+            print(f"   ⚠️ a IA não conferiu as manchetes ({erro}); comparando pelas palavras")
+            alvo = _palavras(assunto + " " + buscas[0])
+            escolhidas = [t for t in lista if len(alvo & _palavras(t)) >= 2][:6]
+            tipo = "noticia" if atual and escolhidas else "nenhum"
+
+    noticia = tipo.startswith(("not", "homen"))
+    if noticia and escolhidas:
+        if tipo.startswith("homen") and _violento(assunto, *escolhidas):
+            tipo = "noticia"  # acidente ou crime não é homenagem: conta como notícia, com respeito
+        angulo = (f"hoje é {hoje}; conte ESTE acontecimento, não um caso antigo parecido. Não invente nomes, idades, "
+                  "datas, horários, causas, laudos nem falas que não estejam nas manchetes; o que ainda não se sabe, "
+                  "diga que ainda não se sabe. Cite o veículo ou a autoridade ('segundo o G1', 'segundo a polícia'), "
+                  "nunca 'segundo as manchetes'. Estas regras valem MAIS que as de retenção.")
+        if _tragico(assunto, *escolhidas):
+            angulo += (" Há vítimas: tom respeitoso do começo ao fim. NÃO prometa revelação para o final, NÃO use "
+                       "'mistério', 'detalhe estranho', suspense nem pergunta de impacto, e não dê detalhes da morte. "
+                       "Termine com solidariedade e convide o público a deixar uma mensagem de apoio.")
+        print(f"   ✅ {len(escolhidas)} manchetes confirmam o assunto:")
+        for t in escolhidas:
+            print(f"      • {t}")
+        texto = tema_com_contexto({"tema": assunto if base else "", "tipo": tipo, "angulo": angulo,
+                                   "manchetes": escolhidas})
+        return f"{texto} {exatos}".strip()
+    if (atual or noticia) and not re.search(r"\bFATOS\b", pedido):
+        motivo = ("nenhuma manchete dos últimos 7 dias confirma este assunto" if respondeu
+                  else "o Google Notícias não respondeu agora")
+        raise PedidoSemManchetes(f"Vídeo NÃO publicado: {motivo}. Confira o texto do pedido e tente de novo, ou "
+                                 "mande os dados depois da palavra FATOS.")
+    print("   assunto não depende do noticiário (ou os fatos já vieram no pedido): roteiro segue o pedido")
+    return pedido
 
 
 if __name__ == "__main__":  # teste rápido: python tendencias.py
