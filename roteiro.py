@@ -205,31 +205,10 @@ def limpar_narracao(texto: str) -> str:
     return re.sub(r"\s+([,.!?])", r"\1", t).strip()
 
 
-# Quando nada do que está em alta serve, o canal usa estes temas que mais despertam curiosidade
-# (um por vez, em rodízio diário, para variar).
-CATEGORIAS_CURIOSAS = [  # foco do canal: lugares curiosos, assombrados, contato alienígena e saúde
-    "lugares mal-assombrados reais e famosos no Brasil e a história documentada por trás das lendas",
-    "casos famosos de contato alienígena e abduções relatadas, contando o que foi investigado e o que não se sabe",
-    "lugares proibidos ou inacessíveis ao público no mundo e por quê",
-    "lugares mal-assombrados reais e famosos no mundo (castelos, hotéis, hospitais) e a história por trás das lendas",
-    "OVNIs e casos investigados oficialmente por governos ou forças armadas (ex.: Operação Prato, Roswell, UAPs do Pentágono)",
-    "cidades, ilhas e vilas abandonadas e o que aconteceu ali",
-    "lugares mais estranhos e curiosos do Brasil (geografia, construções e histórias reais)",
-    "aparições e casas assombradas famosas investigadas por pesquisadores",
-    "construções antigas que até hoje intrigam engenheiros e historiadores",
-    "relatos de pilotos, astronautas e militares que viram objetos não identificados",
-    "ilhas, cavernas e florestas com lendas e fatos misteriosos",
-    "remédios e tratamentos que mudaram a medicina e curas descobertas por acaso (história real, com datas), "
-    "dizendo em que fase está cada pesquisa nova, sem prometer cura, sem dose e sem indicar remédio",
-]
-
-
+# Quando nada do que está em alta serve, o canal usa as categorias de pauta.py (uma por dia, em rodízio).
 def tema_curioso(formato: str = "curto") -> str:
-    from datetime import date
-    i = (date.today().toordinal() * 2 + (formato == "longo")) % len(CATEGORIAS_CURIOSAS)
-    return (f"Escolha UM caso real, específico e documentado desta categoria: {CATEGORIAS_CURIOSAS[i]}. "
-            "Prefira o que gera MUITA curiosidade (a pessoa precisa querer ver o final), com nome, lugar e data, "
-            "e que tenha fotos reais do lugar ou do objeto.")
+    import pauta
+    return pauta.tema_do_dia(3 if formato == "longo" else 0)
 
 
 def gerar(tema: str | None, usados: list[str]) -> dict:
@@ -376,7 +355,7 @@ Técnicas obrigatórias:
 
 Responda SOMENTE com um JSON:
 {{
-  "titulo_youtube": "até 60 caracteres, com 1 palavra em MAIÚSCULAS para destacar, palavra-chave no início",
+  "titulo_youtube": "de 4 a 8 palavras (até 55 caracteres), com 1 palavra em MAIÚSCULAS para destacar, palavra-chave no início",
   "descricao_youtube": "descrição envolvente em 4 blocos separados por linha em branco (use \\n\\n): 1) gancho de 1-2 frases que conta o essencial do caso com a palavra-chave e 1 emoji; 2) contexto com 1-3 fatos concretos e verdadeiros QUE ESTÃO NO ROTEIRO (nomes, lugares, anos); 3) uma pergunta provocativa para comentarem + 1 emoji; 4) convite para se inscrever{canal_txt}. Tom de conversa, sem exagero, sem lista de minutos/capítulos, sem hashtags (elas vão à parte), no máximo 900 caracteres",
   "legenda_tiktok": "1ª linha = gancho curto que provoca (até 80 caracteres, pode ter 1 emoji); 2ª linha = pergunta que incentive comentários; sem hashtags aqui",
   "hashtags_tiktok": ["5 a 7 hashtags: 2 amplas (ex: #curiosidades #fyp), 3 do assunto específico, 1 do nicho em português"],
@@ -542,6 +521,100 @@ def revisar_cenas(dados: dict) -> dict:
     else:
         dados["cenas"] = corrigir(dados.get("roteiro", ""), dados.get("cenas", []))
     print(f"   🖼️  imagens conferidas com a narração: {dados['cenas']}")
+    return dados
+
+
+# ───────────────────────── RANKING (Short de terça e sexta) ─────────────────────────
+PROMPT_RANKING = """Você é roteirista de Shorts de curiosidades em {idioma}. Escreva um RANKING: "5 {tema}".
+
+Assuntos dos últimos 30 dias (não use nenhum destes como item): {usados}
+
+Regras:
+- 5 itens reais e famosos o bastante para terem foto na Wikipédia, cada um com NOME e (se for lugar) país.
+- Fale fora de ordem para prender: primeiro o 4, depois o 2, depois o 5, depois o 3, e o número 1 só no final.
+- "abertura": até 14 palavras; o fato mais impressionante ou uma pergunta, avisando que o número 1 surpreende.
+- "texto" de cada item: 24 a 30 palavras, começando por "Número X:" e o nome. Explique POR QUE ele merece a posição,
+  com um fato concreto e verdadeiro. Só fatos amplamente conhecidos; na dúvida sobre um número, não cite o número.
+- "fim": até 14 palavras: uma pergunta fácil de responder nos comentários (ex.: "Qual você colocaria em primeiro?").
+- Frases curtas, linguagem falada, sem emojis. Nada de política, saúde, crime ou tragédia recente.
+- "cenas" de cada item: 3 imagens, a 1ª sempre 'wiki:' + nome exato do artigo da Wikipédia daquele item; as outras
+  'commons:' + nome do item em inglês, ou termo de busca curto EM INGLÊS que mostre exatamente aquilo.
+
+Responda SOMENTE com JSON:
+{{"assunto": "5 {tema}", "titulo": "título de 4 a 8 palavras",
+ "titulo_tela": ["linha 1, até 16 letras", "linha 2, até 18 letras, com a palavra principal"],
+ "descricao": "2 frases", "abertura": "...", "cena_abertura": "termo em inglês",
+ "itens": [{{"posicao": 4, "nome": "nome curto (até 24 letras)", "texto": "Número 4: ...", "cenas": ["wiki:...", "...", "..."]}}],
+ "fim": "...", "cena_fim": "termo em inglês"}}"""
+
+
+def gerar_ranking(tema: str, usados: list[str]) -> dict:
+    """Roteiro de ranking com 5 itens. 'ranking' guarda em que palavra da narração cada item começa."""
+    pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
+    prompt = PROMPT_RANKING.format(idioma=config.IDIOMA, tema=tema, usados=", ".join(usados[-120:]) or "nenhum")
+    for tentativa in range(3):
+        d = pedir(prompt)
+        itens = [i for i in d.get("itens", []) if str(i.get("texto", "")).strip() and str(i.get("nome", "")).strip()]
+        posicoes = [int(i.get("posicao") or 0) for i in itens]
+        total = sum(len(str(i["texto"]).split()) for i in itens)
+        if sorted(posicoes) == [1, 2, 3, 4, 5] and total >= 95:
+            break
+        print(f"   ranking incompleto (posições {posicoes}, {total} palavras); pedindo de novo...")
+    else:
+        raise ValueError("A IA não montou o ranking de 5 itens.")
+    itens.sort(key=lambda i: [4, 2, 5, 3, 1].index(int(i["posicao"])))  # o número 1 sempre fecha
+    textos = [limpar_narracao(d.get("abertura", ""))]
+    cenas, marcas = [str(d.get("cena_abertura") or itens[0]["cenas"][0])], []
+    for i in itens:
+        marcas.append({"posicao": int(i["posicao"]), "nome": str(i["nome"]).strip()[:28],
+                       "palavra": len(" ".join(textos).split())})
+        textos.append(limpar_narracao(i["texto"]))
+        cenas += [str(c).strip() for c in i.get("cenas", []) if str(c).strip()][:3]
+    textos.append(limpar_narracao(d.get("fim", "")))
+    cenas.append(str(d.get("cena_fim") or cenas[-1]))
+    linhas = [str(x).strip().upper()[:22] for x in d.get("titulo_tela") or [] if str(x).strip()][:2]
+    return {"assunto": str(d.get("assunto") or f"5 {tema}"), "titulo": str(d.get("titulo") or f"5 {tema}")[:95],
+            "roteiro": " ".join(textos), "descricao": str(d.get("descricao", "")), "hashtags": ["#curiosidades"],
+            "cenas": cenas, "ranking": marcas,
+            "titulo_tela": linhas if len(linhas) == 2 else ["RANKING", tema.upper()[:22]]}
+
+
+# ───────────────────────── REVISÃO FINAL DOS TEXTOS ─────────────────────────
+PROMPT_ORTOGRAFIA = """Você é revisor de {idioma}. Corrija SOMENTE erros de digitação, ortografia, acentuação,
+concordância e palavra trocada por engano (ex.: "foleiro" no lugar de "goleiro", que o assunto deixa claro).
+Não mude o estilo, não acrescente informação e não troque palavras certas. Mantenha emojis, hashtags e quebras de linha.
+
+TEXTOS:
+{textos}
+
+Responda SOMENTE com o mesmo JSON corrigido, com as mesmas chaves."""
+HASHTAGS_FIXAS = ["#curiosidades", "#vocesabia"]  # sempre as mesmas (o publicador acrescenta #shorts)
+
+
+def revisar_textos(dados: dict, formato: str = "curto") -> dict:
+    """Última leitura do que aparece para o público: erro de português não vai ao ar."""
+    import difflib
+    chaves = [k for k in ("titulo", "assunto", "texto_capa", "titulo_short", "legenda_tiktok", "descricao", "roteiro")
+              if str(dados.get(k, "")).strip()]
+    if config.GROQ_API_KEY or config.GEMINI_API_KEY:
+        pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
+        try:
+            novo = pedir(PROMPT_ORTOGRAFIA.format(idioma=config.IDIOMA, textos=json.dumps(
+                {k: dados[k] for k in chaves}, ensure_ascii=False)))
+            for k in chaves:
+                antes, depois = str(dados[k]), str(novo.get(k) or "").strip()
+                if not depois or depois == antes or (k == "roteiro" and dados.get("partes")):
+                    continue
+                if difflib.SequenceMatcher(None, antes, depois).ratio() < 0.85:
+                    continue  # mexeu demais: não é correção, é reescrita
+                if k == "roteiro" and len(antes.split()) != len(depois.split()):
+                    continue  # no ranking, as marcas contam as palavras da narração
+                print(f"   ✍️  corrigido em {k}: {antes[:60]!r} → {depois[:60]!r}")
+                dados[k] = depois
+        except Exception as erro:
+            print(f"::warning title=Revisão::Não consegui revisar o português ({erro}).")
+    if formato == "curto":
+        dados["hashtags"] = list(HASHTAGS_FIXAS)
     return dados
 
 

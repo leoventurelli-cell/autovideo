@@ -679,7 +679,8 @@ def _limpo(t: str) -> str:
     return str(t).replace("{", "").replace("}", "").replace("\n", " ")
 
 
-def criar_legendas(palavras: list[dict], destino: Path, titulos: list[tuple[float, str]] | None = None):
+def criar_legendas(palavras: list[dict], destino: Path, titulos: list[tuple[float, str]] | None = None,
+                   ranking: dict | None = None):
     """Legenda palavra a palavra com destaque; no longo, também o título de cada parte."""
     cabecalho = f"""[Script Info]
 ScriptType: v4.00+
@@ -700,6 +701,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         margem = 330 if H > W else 0  # no Short, abaixo da barra do topo do TikTok/YouTube
         linhas.append(f"Dialogue: 1,{_tempo_ass(inicio)},{_tempo_ass(inicio + 3.5)},Titulo,,0,0,{margem},,"
                       f"{{\\fad(250,300)}}{_limpo(titulo).upper()}")
+    if ranking:  # título fixo em duas linhas (a 2ª em amarelo) + "Nº 4 · NOME" enquanto fala do item
+        fim_tudo = palavras[-1]["fim"] + CAUDA
+        a, b = (_limpo(x) for x in ranking["titulo"])
+        corpo = min(92, int(1500 / max(len(a), len(b), 1)))
+        linhas.append(f"Dialogue: 1,{_tempo_ass(0.05)},{_tempo_ass(fim_tudo)},Padrao,,60,60,0,,"
+                      f"{{\\an8\\pos({W // 2},250)\\fs{corpo}}}{a}\\N{{\\c{config.COR_DESTAQUE}}}{b}")
+        itens = ranking["itens"]
+        for n, (inicio, posicao, nome) in enumerate(itens):
+            fim = itens[n + 1][0] if n + 1 < len(itens) else fim_tudo
+            linhas.append(f"Dialogue: 1,{_tempo_ass(inicio)},{_tempo_ass(fim)},Titulo,,0,0,480,,"
+                          f"{{\\fad(150,100)\\fs66}}Nº {posicao} · {_limpo(nome).upper()}")
     grupos = list(_grupos_de_palavras(palavras, maximo=P["palavras_por_vez"]))
     for g, grupo in enumerate(grupos):
         proximo = grupos[g + 1][0]["inicio"] if g + 1 < len(grupos) else None
@@ -1015,6 +1027,20 @@ TRILHAS = {"perigo": _trilha_perigo, "psicodelica": _trilha_psicodelica, "fundo"
            "misterio": _trilha_misterio, "noticia": _trilha_noticia, "ciencia": _trilha_ciencia}  # nome → gerador
 
 
+def _tirar_imagens_que_nao_combinam(plano, clipes: dict, palavras: list[dict], assunto: str, pasta: Path):
+    import conferir
+    itens, t = [], 0.0
+    for termo, seg in plano:
+        arquivo = clipes.get(termo)
+        if arquivo and all(termo != x[0] for x in itens):
+            trecho = " ".join(p["texto"] for p in palavras if t - 0.1 <= p["inicio"] < t + seg)
+            itens.append((termo, arquivo, trecho))
+        t += seg
+    for termo, motivo in conferir.reprovar(itens, assunto, pasta).items():
+        print(f"   🚫 imagem reprovada em '{termo}': {motivo}")
+        clipes[termo] = None
+
+
 def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
            formato: str = "curto", inicios_partes: list[float] | None = None,
            aceitar_poucas: bool = False) -> Path:
@@ -1039,6 +1065,8 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
         plano = [("ovni:" + assunto, plano[0][1])] + plano[1:]
     clipes = baixar_clipes([t for t, _ in plano], pasta, so_reais=bool(roteiro.get("so_fotos_reais")), ovni=ovni,
                            assunto=assunto)
+    if formato != "longo":  # olha cada imagem de verdade; a que não combina sai (a cena vizinha ocupa o lugar)
+        _tirar_imagens_que_nao_combinam(plano, clipes, palavras, assunto, pasta)
     plano = _sem_buracos(plano, clipes, sem_repetir=formato != "longo")
     if formato != "longo":
         diferentes = _imagens_diferentes(clipes)
@@ -1066,7 +1094,15 @@ def montar(roteiro: dict, audio: Path, palavras: list[dict], pasta: Path,
 
     print("📝 Criando legendas...")
     legendas = pasta / "legendas.ass"
-    criar_legendas(palavras, legendas, titulos)
+    ranking = None
+    if roteiro.get("ranking") and formato != "longo":
+        # a narração conta as palavras do texto; a voz pode juntar ou separar alguma: ajusta pela proporção
+        escala = len(palavras) / max(1, len(roteiro["roteiro"].split()))
+        ranking = {"titulo": roteiro["titulo_tela"], "itens": [
+            (palavras[min(len(palavras) - 1, round(m["palavra"] * escala))]["inicio"], m["posicao"], m["nome"])
+            for m in roteiro["ranking"]]}
+        titulos = None
+    criar_legendas(palavras, legendas, titulos, ranking)
 
     print("🎧 Juntando tudo...")
     final = pasta / "video_final.mp4"

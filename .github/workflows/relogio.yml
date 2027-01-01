@@ -3,8 +3,7 @@ name: Relógio (vídeos na hora certa)
 # O agendamento do GitHub atrasa horas (ou pula). Este relógio fica acordado esperando o horário
 # exato e então dispara o "Vídeo diário". Ao terminar, ele mesmo agenda o próximo (corrente sem fim).
 # Os horários abaixo são alguns minutos ANTES da publicação, que é o tempo de gerar o vídeo:
-#   08:51 → Short sai ~09:00   14:51 → Short de curiosidade sai ~15:00   17:36 → vídeo longo + Short ~18:00
-#   e de hora em hora (06h05 às 23h05) para o radar de notícia bombástica
+#   08:51 → Short sai ~09:00 (os horários das 15h, das 18h e o radar foram desligados em 01/2027)
 # Os dois "cron" só servem para religar a corrente caso ela caia algum dia.
 on:
   schedule:
@@ -34,10 +33,11 @@ jobs:
           import os, subprocess, time
           from datetime import datetime, timedelta, timezone
           BR = timezone(timedelta(hours=-3))
-          DISPAROS = [(8, 51), (14, 51), (17, 36)]
+          DISPAROS = [(8, 51)]  # 1 Short por dia (era também 14:51 e 17:36, desligados em 01/2027)
           # radar de notícia bombástica: acorda o "Vídeo diário" de hora em hora (06h05 às 23h05);
           # ele só faz Short extra se o assunto estiver explodindo (máx. 1 por dia, regras no diario.yml)
-          DISPAROS += [(h, 5) for h in range(6, 24)]
+          # DESLIGADO em 01/2027; para religar, tire o # da linha abaixo e ponha RADAR_MAX "1" no diario.yml
+          # DISPAROS += [(h, 5) for h in range(6, 24)]
           agora = datetime.now(BR)
           proximos = [(agora + timedelta(days=d)).replace(hour=h, minute=m, second=0, microsecond=0)
                       for d in (0, 1) for h, m in DISPAROS]

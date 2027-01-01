@@ -52,10 +52,8 @@ def google_trends(limite: int = 25) -> list[dict]:
 
 
 _GN = "https://news.google.com/rss/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q="
-NOTICIAS_MISTERIO = [  # notícias recentes nos focos do canal: política, saúde, lugares, assombrações e alienígenas
-    _GN + "%22novo+tratamento%22+OR+%22novo+rem%C3%A9dio%22+OR+%22nova+vacina%22+OR+cura+OR+Anvisa+OR+%22estudo+revela%22+OR+terapia+when:3d",
-    _GN + "Lula+OR+Congresso+OR+STF+OR+Trump+OR+%22Casa+Branca%22+OR+elei%C3%A7%C3%A3o+OR+Planalto+when:1d",
-    _GN + "%22pol%C3%ADtica+internacional%22+OR+%22crise+diplom%C3%A1tica%22+OR+presidente+OR+%22primeiro-ministro%22+when:1d",
+NOTICIAS_MISTERIO = [  # notícias recentes nos focos do canal: animais, lugares, história e mistérios
+    _GN + "%22esp%C3%A9cie+rara%22+OR+%22nova+esp%C3%A9cie%22+OR+%22animal+raro%22+OR+bi%C3%B3logos+when:3d",
     _GN + "mal-assombrado+OR+assombra%C3%A7%C3%A3o+OR+fantasma+OR+%22casa+assombrada%22+OR+%22lugar+abandonado%22+when:7d",
     _GN + "OVNI+OR+UAP+OR+extraterrestre+OR+alien%C3%ADgena+OR+%22vida+fora+da+Terra%22+OR+%22objeto+voador%22+when:7d",
     _GN + "%22cidade+abandonada%22+OR+%22cidade+fantasma%22+OR+%22ilha+proibida%22+OR+%22lugar+misterioso%22+OR+%22lugar+proibido%22+when:7d",
@@ -132,20 +130,18 @@ Buscas em alta no Google (com manchetes do dia):
 Vídeos em alta no YouTube Brasil:
 {youtube}
 
-Notícias recentes de política, saúde, lugares curiosos, assombrações e OVNIs (PREFIRA estas, são o assunto do canal):
+Notícias recentes de animais, lugares curiosos, descobertas, assombrações e OVNIs (PREFIRA estas, são o assunto do canal):
 {noticias}
 
 Temas que o canal JÁ fez (não repita): {usados}
 {evitar}
 
-FOCO DO CANAL (o dono pediu): escolha SEMPRE dentro destes 5 assuntos, nesta ordem de preferência:
-  1) POLÍTICA em alta (Brasil e mundo) que todo mundo está comentando → "tipo": "noticia", jornalístico e neutro;
-  2) SAÚDE: novas curas, remédios, vacinas e tratamentos em notícia → "tipo": "noticia", dizendo em que fase está
-     (estudo, teste em pessoas, aprovado pela Anvisa/FDA), sem "cura milagrosa", sem dose e sem indicar remédio;
-  3) CURIOSIDADES DE LUGARES (lugares proibidos, ilhas, cidades abandonadas, construções misteriosas);
-  4) LUGARES ASSOMBRADOS e lendas de assombração com história documentada;
-  5) CONTATO ALIENÍGENA, OVNIs e casos investigados.
-Animais, cogumelos e ciência em geral só entram se nada desses 5 estiver em alta hoje.
+FOCO DO CANAL (o dono pediu, jan/2027): SÓ CURIOSIDADES, dentro destes 4 assuntos:
+  1) ANIMAIS e natureza; 2) LUGARES curiosos, proibidos ou abandonados;
+  3) HISTÓRIA curiosa e bem documentada; 4) MISTÉRIOS (assombrações, objetos intrigantes, OVNIs investigados).
+PROIBIDO: política, governo, eleição, diplomacia, guerra, saúde, remédios, economia, futebol, famosos, crime e morte.
+Um acontecimento curioso do dia vale (ex.: milhares de andorinhas tomam o céu de uma cidade): marque "tipo": "noticia".
+Se nada de hoje couber nesses 4 assuntos, responda {{"tema": ""}}.
 
 Escolha UMA tendência de hoje e transforme num vídeo do nicho do canal, aprofundando o assunto:
 use a tendência como gancho e desenvolva com o lado curioso/misterioso e com fatos históricos ou
@@ -163,28 +159,17 @@ Regras:
 - PROIBIDO: qualquer notícia com mortos, feridos, vítimas, acidentes, crimes, desastres ou luto (ex.: "casal morre
   atingido por raio" NÃO serve, nem com outro ângulo), saúde de pessoas reais, menores de idade, pessoas comuns
   (não famosas), vida sexual, traição ou boato sem fonte.
-- MORTE DE FAMOSO (artista, atleta, figura pública) confirmada nas manchetes VALE como homenagem, contando a
-  história e as conquistas dele: marque "tipo": "homenagem". NÃO vale se foi morte violenta, crime, acidente,
-  suicídio ou overdose, nem para vítimas de desastres.
-- FOFOCA de famosos que todo mundo está comentando VALE, se estiver nas manchetes de veículos conhecidos
-  (ex.: término, casamento, briga pública, polêmica, revelação de um famoso): marque "tipo": "noticia"; o vídeo
-  conta só o que as manchetes dizem, com "segundo", sem julgar nem inventar detalhes.
-- Política: prioridade do canal. Escolha o assunto político que mais está bombando hoje e marque "tipo": "noticia";
-  o vídeo vai ser jornalístico e neutro, só com o que está nas manchetes, com "segundo", sem acusar ninguém
-  e sem tomar lado.
-- Descobertas da ciência e da medicina (novo tratamento, vacina, terapia, estudo surpreendente) são ótimas: marque
-  "tipo": "noticia". Nada de "cura milagrosa" ou promessa; o vídeo diz em que fase está a pesquisa.
 - Prefira as notícias de mistério/descoberta/ciência acima; das buscas do Google use só as que já são curiosidade
   (fenômeno no céu, descoberta, lugar misterioso, filme/série de mistério).
 - Sobre o acontecimento de hoje, só afirme o que está nas manchetes; o resto do vídeo é aprofundamento com fatos conhecidos.
 - Se nenhuma tendência servir, responda {{"tema": ""}}.
 
 - Dê uma nota de 0 a 10 para o quanto o tema desperta CURIOSIDADE (vontade de assistir até o fim para saber
-  a resposta). Notícia comum, esporte ou economia = nota baixa; fofoca bombando com fonte pode ter nota alta. Só sugira temas com nota 8 ou mais;
+  a resposta). Notícia comum = nota baixa. Só sugira temas com nota 8 ou mais;
   senão responda {{"tema": ""}}.
 
 Responda SOMENTE com JSON:
-{{"curiosidade": 0, "tipo": "curiosidade, noticia ou homenagem", "tendencia": "a busca/vídeo em alta escolhido", "tema": "tema do vídeo, específico e curioso (até 90 caracteres)",
+{{"curiosidade": 0, "tipo": "curiosidade ou noticia", "tendencia": "a busca/vídeo em alta escolhido", "tema": "tema do vídeo, específico e curioso (até 90 caracteres)",
   "angulo": "1 frase: como ligar a tendência ao nicho", "manchetes": ["manchetes de hoje que embasam o gancho"]}}"""
 
 
@@ -336,7 +321,8 @@ def escolher_tema(formato: str, usados: list[str], evitar: str = "", google: lis
         except Exception as erro:
             print(f"   ⚠️ não consegui escolher pela tendência ({erro})")
             return None
-        parecido = _repetido(dados, usados)
+        import pauta
+        parecido = pauta.repetido(f"{dados.get('tema', '')}", pauta.recentes()) if dados.get("tema") else None
         if not parecido:
             break
         print(f"   🔁 '{dados.get('tema')}' repete um vídeo recente: {parecido}. Escolhendo outro...")
@@ -365,6 +351,10 @@ def escolher_tema(formato: str, usados: list[str], evitar: str = "", google: lis
         print(f"   '{dados.get('tema')}' tem pouca curiosidade (nota {nota}); a IA escolhe um mistério forte.")
         return None
     tudo = (dados.get("tendencia"), dados.get("tema"), dados.get("angulo"), *dados.get("manchetes", []))
+    import pauta
+    if homenagem or pauta.fora_do_canal(*tudo):
+        print(f"   🚫 '{dados.get('tema')}' não é curiosidade (política, saúde, economia, esporte ou morte); outro tema.")
+        return None
     if homenagem and _violento(*tudo):
         print(f"   🚫 '{dados.get('tendencia')}': morte violenta, acidente ou crime não vira homenagem.")
         return None

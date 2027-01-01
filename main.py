@@ -7,7 +7,6 @@ Uso:
     python main.py --tema "buracos negros"
 """
 import argparse
-import random
 import json
 import os
 import re
@@ -17,6 +16,7 @@ import unicodedata
 from datetime import datetime
 
 import config
+import pauta
 import roteiro as gerador_roteiro
 import video
 import voz
@@ -199,14 +199,6 @@ TEMAS_RESERVA_OVNI = [
     "Os vídeos oficiais de UAP/OVNI divulgados pelo Pentágono (AARO) e o que cada um mostra (use os vídeos reais)",
     "Casos de OVNI fotografados por militares e pilotos, com as fotos reais de cada caso",
 ]
-TEMAS_RESERVA = [
-    "Criaturas reais do fundo do mar que parecem de outro planeta (use fotos reais desses animais)",
-    "Animais reais com habilidades inacreditáveis, comprovadas pela ciência (use fotos reais)",
-    "Lugares misteriosos que existem de verdade no planeta, com nome e país (use fotos reais desses lugares)",
-    "Um caso histórico real e famoso registrado em fotografias antigas (use as fotos reais do caso)",
-]
-
-
 def _alta() -> bool:
     return os.getenv("TIPO") == "alta"  # radar: Short extra quando um assunto explode fora do horário
 
@@ -301,7 +293,7 @@ def main():
             pass
 
     historico = _historico()
-    tendencia = None
+    tendencia, ranking = None, None
     if not args.tema and not longo and _alta():
         import tendencias
         try:
@@ -325,7 +317,10 @@ def main():
         except tendencias.PedidoSemManchetes as erro:
             print(f"::error title=Pedido sem manchetes::{erro}")
             raise SystemExit(1)
-    if not tema:  # automático: parte do que está em alta hoje no Brasil
+    if not tema and not longo and (pauta.dia_de_ranking() or os.getenv("RANKING")):
+        ranking = os.getenv("RANKING") or pauta.ranking_do_dia()
+        print(f"🏆 Dia de ranking: 5 {ranking}")
+    elif not tema:  # automático: parte do que está em alta hoje no Brasil
         print("📈 Olhando o que está em alta hoje (Google Trends + YouTube)...")
         try:
             import tendencias
@@ -338,10 +333,36 @@ def main():
 
     tema_do_pedido = tema  # texto final do pedido (com as manchetes), antes de qualquer troca de tema
 
+    def escrever(tema):
+        """Roteiro normal. No automático, assunto dos últimos 30 dias ou de política não passa."""
+        gerar = gerador_roteiro.gerar_longo if longo else gerador_roteiro.gerar
+        if args.tema:
+            r = gerar(tema, historico)
+            igual = pauta.repetido(r.get("assunto", ""), pauta.recentes())
+            if igual:
+                print(f"::warning title=Assunto repetido::Pedido à mão parecido com um vídeo recente: {igual}")
+            return r
+        recentes, pedido = pauta.recentes(), tema
+        for tentativa in range(4):
+            r = gerar(pedido, recentes)
+            igual = pauta.repetido(r.get("assunto", ""), recentes)
+            politica = pauta.politica(r.get("assunto"), r.get("titulo"))
+            if not igual and not politica:
+                return r
+            motivo = "é política" if politica else f"repete: {igual}"
+            print(f"   🔁 '{r.get('assunto')}' {motivo}. Escolhendo outro...")
+            pedido = (f"{pauta.tema_do_dia(tentativa + 1)} NÃO use '{r.get('assunto')}'. No campo \"assunto\", "
+                      "escreva o nome próprio do animal, do lugar ou do caso.")
+        print("::warning title=Assunto repetido::A IA insistiu em assunto recente; usando o último.")
+        return r
+
     def produzir(tema, tendencia):
         video.CREDITOS.clear()
         print(f"🧠 Escrevendo o roteiro ({args.formato})...")
-        r = gerador_roteiro.gerar_longo(tema, historico) if longo else gerador_roteiro.gerar(tema, historico)
+        if ranking and not tema:
+            r = gerador_roteiro.gerar_ranking(ranking, pauta.recentes())
+        else:
+            r = escrever(tema)
         exata = re.search(r"NARRAÇÃO EXATA:\s*(.+?)\s*(?:CENAS FIXAS:|$)", tema or "", re.S)
         if exata and not longo:  # pedido manual com o texto já escrito e conferido: narra exatamente isso
             r["roteiro"] = exata.group(1).strip()
@@ -375,6 +396,8 @@ def main():
             if m and m.group(1).strip():  # pedido manual com título/capa/descrição já conferidos
                 r[campo] = m.group(1).strip()
                 print(f"   ✏️  {campo} exato do pedido: {r[campo][:60]}")
+        if not re.search(r"EXAT[OA]:", tema or ""):  # texto já conferido pelo dono não é mexido
+            r = gerador_roteiro.revisar_textos(r, args.formato)  # português conferido antes de gravar
         r = gerador_roteiro.revisar_cenas(r)  # cada foto tem que mostrar o que está sendo dito naquele trecho
         # pedido à mão: a regra das fotos olha só o que foi pedido (as manchetes não mudam as imagens)
         pedido = args.tema if args.tema and tema == tema_do_pedido else tema
@@ -423,8 +446,8 @@ def main():
         # Vale também para tema pedido à mão: sem fotos reais novas que combinem, troca de tema em vez de
         # tapar buraco com imagem genérica ou repetida.
         if not _alta():
-            reservas = [t for t in TEMAS_RESERVA]
-            random.shuffle(reservas)
+            reservas = pauta.temas_reserva()
+            ranking = None
             texto = " " + " ".join(str(erro.r.get(k, "")) for k in ("titulo", "assunto")).lower() + " "
             if any(p in texto for p in video.OVNI_TEMA):
                 reservas = TEMAS_RESERVA_OVNI + reservas

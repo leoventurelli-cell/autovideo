@@ -4,7 +4,7 @@ on:
   schedule:
     # O GitHub costuma atrasar (e às vezes pula) os horários agendados. Por isso o sistema
     # "acorda" a cada 20 minutos e o passo "decidir" vê se já passou da hora e se o vídeo
-    # do dia ainda não saiu: Short a partir das 09:00 e vídeo longo a partir das 18:00 (Brasília).
+    # do dia ainda não saiu: 1 Short por dia, a partir das 09:00 (Brasília).
     # Quando não há nada a fazer, a execução termina em segundos.
     - cron: "7,27,47 9-23 * * *"   # 06h às 20h59 de Brasília (o radar começa às 06h)
     - cron: "7,27 0-2 * * *"
@@ -56,13 +56,14 @@ jobs:
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
           HORA_SHORT: "09:00"
-          HORA_CURIOSO: "15:00"   # Short de curiosidade (perguntas que todo mundo quer saber)
+          # desligados em 01/2027 (1 Short por dia). Para RELIGAR, ponha a hora de volta entre as aspas:
+          HORA_CURIOSO: ""   # era "15:00": Short de curiosidade
           # radar de notícia bombástica: olha de hora em hora, das 06h às 23h (nunca entre meia-noite e 6h).
           # Short extra só se o assunto estiver explodindo E 2 veículos grandes noticiarem. Máximo 1 por dia.
-          # Para DESLIGAR o radar: troque RADAR_MAX para "0".
+          # RADAR_MAX "0" = desligado; "1" = liga de novo.
           RADAR: "06:00,07:00,08:00,09:00,10:00,11:00,12:00,13:00,14:00,15:00,16:00,17:00,18:00,19:00,20:00,21:00,22:00,23:00"
-          RADAR_MAX: "1"
-          HORA_LONGO: "18:00"
+          RADAR_MAX: "0"
+          HORA_LONGO: ""     # era "18:00": vídeo longo + Short de chamada
         run: |
           python3 - <<'PY'
           import json, os
@@ -102,10 +103,12 @@ jobs:
           if agora.hour < 23 or agora.minute < 30:
               if agora >= hora(os.environ["HORA_SHORT"]) - timedelta(minutes=10) and not feito("curto"):
                   formato = "curto"
-              elif agora >= hora(os.environ["HORA_LONGO"]) - timedelta(minutes=26) and not feito("longo"):
+              elif (os.environ["HORA_LONGO"] and agora >= hora(os.environ["HORA_LONGO"]) - timedelta(minutes=26)
+                    and not feito("longo")):
                   formato = "longo"
-              elif (agora >= hora(os.environ["HORA_CURIOSO"]) - timedelta(minutes=10) and not feito("curto", True)
-                    and agora < hora(os.environ["HORA_LONGO"]) - timedelta(minutes=26)):
+              elif (os.environ["HORA_CURIOSO"] and not feito("curto", True)
+                    and agora >= hora(os.environ["HORA_CURIOSO"]) - timedelta(minutes=10)
+                    and agora < hora(os.environ["HORA_LONGO"] or "23:00") - timedelta(minutes=26)):
                   formato, tipo = "curto", "curiosidade"
           slot = ""
           if not formato and (agora.hour < 23 or agora.minute < 30):
@@ -182,7 +185,7 @@ jobs:
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
           # Configurações sem segredo ficam em Settings → Variables
-          NICHO: ${{ vars.NICHO }}
+          NICHO: "curiosidades reais e documentadas sobre animais, lugares do mundo, história e mistérios"
           CANAL: ${{ vars.CANAL }}
           VOZ: ${{ vars.VOZ }}
           YT_PRIVACIDADE: ${{ vars.YT_PRIVACIDADE }}
