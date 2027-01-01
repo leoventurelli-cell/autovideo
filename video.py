@@ -231,10 +231,15 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         return None  # uma palavra só é vaga demais (ex.: 'Colares' trazia a cidade de Portugal)
     minimo = len(palavras) if len(palavras) <= 2 else -(-len(palavras) // 2)
     try:
-        r = _get_commons("https://commons.wikimedia.org/w/api.php", params={
-            "action": "query", "format": "json", "formatversion": 2, "generator": "search", "gsrnamespace": 6,
-            "gsrlimit": 40, "gsrsearch": busca, "prop": "imageinfo",
-            "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920}).json()
+        for espera in (0, 5, 15, 30):  # "muitos pedidos" às vezes vem com resposta 200 e um erro dentro
+            time.sleep(espera or 0.5)
+            r = _get_commons("https://commons.wikimedia.org/w/api.php", params={
+                "action": "query", "format": "json", "formatversion": 2, "generator": "search", "gsrnamespace": 6,
+                "gsrlimit": 40, "gsrsearch": busca, "prop": "imageinfo",
+                "iiprop": "url|size|mime|extmetadata", "iiurlwidth": 1920}).json()
+            if "error" not in r:
+                break
+            print(f"   ⏳ Commons: {str(r['error'].get('code') or r['error'])[:80]}")
     except Exception as erro:
         print(f"   Commons sem mídia para '{busca}' ({erro})")
         return None

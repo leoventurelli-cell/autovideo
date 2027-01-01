@@ -20,9 +20,10 @@ Regras do roteiro:
 RETENÇÃO (é o que faz o algoritmo do YouTube e do TikTok espalhar o vídeo):
 - 1ª frase (até 10 palavras) = o fato mais chocante ou uma pergunta impossível de ignorar. Comece direto no
   assunto: nada de "você sabia", "olá", "hoje vamos falar" nem apresentação.
-- Nos primeiros 5 segundos, prometa uma revelação que só vem no fim (ex.: "e o detalhe mais estranho ficou para o
-  final"); e cumpra essa promessa no fim, de verdade.
-- Uma informação nova a cada 3 a 5 segundos; no meio, um mini-gancho ("mas aí aconteceu algo que ninguém esperava").
+- Nos primeiros 5 segundos, prometa uma revelação que só vem no fim dizendo QUAL é o assunto dela com palavras suas
+  (varie a forma a cada vídeo); e cumpra essa promessa no fim, de verdade.
+- Uma informação nova a cada 3 a 5 segundos; no meio, uma frase que puxe para o fato seguinte (nada de
+  frase pronta como "aconteceu algo que ninguém esperava").
 - A última frase deve emendar com a primeira, para o vídeo recomeçar naturalmente quando repetir (replay conta muito).
 - Termine com UMA pergunta específica e fácil de responder nos comentários (ex.: "Você passaria uma noite lá?").
   Nunca peça inscrição no começo.
@@ -37,7 +38,8 @@ RETENÇÃO (é o que faz o algoritmo do YouTube e do TikTok espalhar o vídeo):
 - Eleição, política, saúde e notícias: nunca apresente previsão como resultado certo nem invente números; deixe claro que é análise e que pesquisas podem errar.
 - Ciência e medicina: diga em que fase está a pesquisa (laboratório, animais, testes em pessoas, aprovado); nunca prometa cura, nunca indique remédio ou dose; se for saúde, termine lembrando de procurar um médico.
 - Depois da pergunta final, no máximo uma frase curtinha convidando a seguir o canal.
-- Não escreva indicações de cena, só o texto que será narrado.
+- Não escreva indicações de cena, só o texto que será narrado. Estas regras são para VOCÊ: nunca fale delas no
+  roteiro (nada de "a última frase", "replay", "gancho", "roteiro").
 - O roteiro PRECISA ter pelo menos {palavras} palavras: desenvolva com 3 a 5 fatos, exemplos e detalhes curiosos.
 
 Responda SOMENTE com um JSON neste formato:
@@ -207,6 +209,9 @@ def limpar_narracao(texto: str) -> str:
     # frase que é só a lista de cenas lida em voz alta ("wiki:A, wiki:B, wiki:C..."): sai inteira
     frases = re.split(r"(?<=[.!?\n])", t)
     t = "".join(f for f in frases if len(re.findall(r"\b(?:wiki|ia|commons)\s*:", f, re.I)) < 3)
+    # instrução do roteirista que vazou para a fala, e frase pronta: a frase sai inteira
+    t = "".join(f for f in re.split(r"(?<=[.!?\n])", t) if not re.search(
+        r"\breplay\b|[úu]ltima frase|primeira frase|\broteiro\b|\bgancho\b|aconteceu algo que ningu[ée]m", f, re.I))
     t = re.sub(r"\bia\s*:\s*[^,.;!?\n]+", "", t, flags=re.I)  # descrição de imagem em inglês: sai inteira
     t = re.sub(r"\b(?:wiki|commons)\s*:\s*", "", t, flags=re.I)              # nome real: fica só o nome
     t = re.sub(r"\s*\((?:Brasil|Brazil|Argentina|EUA|cidade|país)\)", "", t)  # "(Brasil)" do nome do artigo
