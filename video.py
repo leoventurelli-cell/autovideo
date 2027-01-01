@@ -240,27 +240,40 @@ def _pesquisar_commons(busca: str) -> list[dict]:
 
 
 def _paginas_do_assunto(nome: str) -> list[dict]:
-    """Fotos do assunto SEM usar a pesquisa: a categoria dele no Commons e as imagens do artigo na Wikipédia."""
+    """Fotos do assunto SEM usar a pesquisa, das melhores para as piores: a foto principal do artigo da Wikipédia,
+    as outras imagens do artigo e, por fim, a categoria do assunto no Commons."""
     chave = "categoria:" + nome
-    if chave not in _LISTAS:
-        achadas, vistos = [], set()
-        for site, extra in (("commons.wikimedia.org", {"generator": "categorymembers", "gcmtype": "file", "gcmlimit": 50,
-                                                       "gcmtitle": f"Category:{nome}"}),
-                            ("en.wikipedia.org", {"generator": "images", "titles": nome, "gimlimit": 50, "redirects": 1}),
-                            ("pt.wikipedia.org", {"generator": "images", "titles": nome, "gimlimit": 50, "redirects": 1})):
-            try:
-                time.sleep(0.3)
-                r = _get_commons(f"https://{site}/w/api.php", params={**_II, **extra}).json()
-            except Exception as erro:
-                print(f"   {site} sem resposta para '{nome}' ({erro})")
-                continue
-            for p in r.get("query", {}).get("pages", []):
-                ii = (p.get("imageinfo") or [{}])[0]
-                titulo = p.get("title", ":").split(":", 1)[1]
-                if titulo not in vistos and "/wikipedia/commons/" in ii.get("url", ""):  # só licença livre
-                    vistos.add(titulo)
-                    achadas.append({**p, "title": "File:" + titulo, "da_categoria": site.startswith("commons")})
-        _LISTAS[chave] = achadas
+    if chave in _LISTAS:
+        return _LISTAS[chave]
+    achadas, vistos, principais = [], set(), set()
+
+    def juntar(site, **extra):
+        try:
+            time.sleep(0.3)
+            r = _get_commons(f"https://{site}/w/api.php", params={**_II, **extra}).json()
+        except Exception as erro:
+            print(f"   {site} sem resposta para '{nome}' ({erro})")
+            return
+        for p in r.get("query", {}).get("pages", []):
+            ii = (p.get("imageinfo") or [{}])[0]
+            titulo = p.get("title", ":").split(":", 1)[1]
+            if titulo not in vistos and "/wikipedia/commons/" in ii.get("url", ""):  # só licença livre
+                vistos.add(titulo)
+                achadas.append({**p, "title": "File:" + titulo, "principal": titulo.replace(" ", "_") in principais})
+
+    for lingua in ("en", "pt"):
+        try:
+            r = _get_commons(f"https://{lingua}.wikipedia.org/w/api.php", params={
+                "action": "query", "titles": nome, "prop": "pageimages", "piprop": "name", "redirects": 1,
+                "format": "json", "formatversion": 2}).json()
+            foto = (r.get("query", {}).get("pages") or [{}])[0].get("pageimage")
+            if foto:
+                principais.add(foto.replace(" ", "_"))
+        except Exception:
+            pass
+        juntar(f"{lingua}.wikipedia.org", generator="images", titles=nome, gimlimit=50, redirects=1)
+    juntar("commons.wikimedia.org", generator="categorymembers", gcmtype="file", gcmlimit=100, gcmtitle=f"Category:{nome}")
+    _LISTAS[chave] = sorted(achadas, key=lambda p: not p["principal"])
     return _LISTAS[chave]
 
 
@@ -294,7 +307,7 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
         if foto_ja_usada("commons", titulo) or titulo in _NAO_ABREM:
             continue  # já apareceu em algum vídeo do canal (nunca repete) ou já falhou antes
         if exigir:
-            if not (p.get("da_categoria") or all(_tem_palavra(titulo, grupo) for grupo in exigir)):
+            if not (p.get("principal") or all(_tem_palavra(titulo, grupo) for grupo in exigir)):
                 continue
             if _tem_palavra(titulo, excluir):
                 continue
@@ -305,6 +318,8 @@ def _midia_commons(busca: str, pasta: Path, i: int, exigir: list | None = None,
             continue
         if not video and min(ii.get("width", 0), ii.get("height", 0)) < 400:
             continue
+        if exigir and ii.get("height") and not 0.45 < ii.get("width", 0) / ii["height"] < 2.2:
+            continue  # panorâmica: no Short vira uma tirinha no meio da tela
         if contar:
             quantas += 1
             continue
@@ -345,8 +360,12 @@ ITEM_NAO_E = ("drawing", "illustration", "painting", "engraving", "sketch", "sig
               "map", "karte", "carte", "mri", "ct", "3d", "anatomy", "morphology", "morphologie", "phylogenetic", "rrna",
               "reconstruction", "reconstrution", "distribution", "range", "embryo", "embryology", "skull", "fossil",
               "hokusai", "vedute", "print", "woodcut", "lithograph", "watercolor", "watercolour", "etching",
-              "souvenir", "restaurant", "station", "logo", "juggling", "selfie", "menu", "ticket", "postcard", "stamp",
-              "coin", "banknote", "toy", "cartoon", "mascot", "costume", "tattoo", "screenshot", "football", "fc")
+              "souvenir", "restaurant", "station", "airport", "railway", "logo", "juggling", "selfie", "menu", "ticket", "postcard", "stamp",
+              "coin", "banknote", "toy", "cartoon", "mascot", "costume", "tattoo", "screenshot", "football", "fc",
+              "ride", "cart", "food", "market", "drum", "drums", "people", "children", "tourist", "tourists", "tourism",
+              "tourisme", "festival", "surrounding", "surroundings", "near", "road", "street", "bus", "car", "mosque",
+              "school", "village", "farm", "panorama", "panoramic", "flag", "entrance", "parking", "shop", "collage", "montage",
+              "dish", "meat", "market", "skeletons", "taxidermy", "stuffed", "specimen", "jar", "microscope", "x-ray")
 
 
 def fotos_livres(nomes: list[str]) -> int:

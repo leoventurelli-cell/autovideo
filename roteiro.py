@@ -652,6 +652,18 @@ Responda SOMENTE com JSON: {{"titulo": "título de 4 a 8 palavras", "descricao":
 ORDEM_FALADA = [4, 2, 5, 3, 1]  # fora de ordem prende mais; o número 1 sempre fecha
 
 
+def falas_na_ordem(falas: list[str]) -> list[str]:
+    """Põe as falas na ordem 4-2-5-3-1 pelo número que cada uma DIZ. Vazio se faltar ou repetir número."""
+    extenso = {"um": 1, "dois": 2, "três": 3, "quatro": 4, "cinco": 5}
+    por_numero = {}
+    for fala in falas:
+        m = re.match(r"\W*n[úu]mero (\d|um|dois|três|quatro|cinco)\b", fala, re.I)
+        if m:
+            n = m.group(1).lower()
+            por_numero[extenso.get(n) or int(n)] = fala
+    return [por_numero[n] for n in ORDEM_FALADA] if len(falas) == 5 and sorted(por_numero) == [1, 2, 3, 4, 5] else []
+
+
 def gerar_ranking(tema: str, tela: list[str], lista: list[dict]) -> dict:
     """Roteiro de ranking com 5 itens. 'ranking' guarda em que palavra da narração cada item começa."""
     pedir = _pedir_ao_groq if config.GROQ_API_KEY else _pedir_ao_gemini
@@ -664,20 +676,20 @@ def gerar_ranking(tema: str, tela: list[str], lista: list[dict]) -> dict:
         f"Número {c['posicao']}: {c['nome']}\n{c['texto'][:1300]}" for c in itens))
     for _ in range(3):
         d = pedir(prompt)
-        falas = [limpar_narracao(t) for t in d.get("textos", [])]
-        if len(falas) == 5 and sum(len(t.split()) for t in falas) >= 105:
+        falas = falas_na_ordem([limpar_narracao(t) for t in d.get("textos", [])])
+        if falas and sum(len(t.split()) for t in falas) >= 105:
             break
         print("   ranking curto ou incompleto; pedindo de novo...")
-        prompt += "\n\nATENÇÃO: mande os 5 textos, cada um com pelo menos 26 palavras."
+        prompt += "\n\nATENÇÃO: mande os 5 textos, cada um com pelo menos 26 palavras e começando por 'Número X:', na ordem 4, 2, 5, 3, 1."
     else:
         raise ValueError("A IA não escreveu o ranking completo.")
     abertura, *falas, fim = conferir_com_artigo([limpar_narracao(d.get("abertura", "")), *falas,
                                                  limpar_narracao(d.get("fim", ""))],
                                                 "\n\n".join(f"{c['nome']}: {c['texto'][:1300]}" for c in itens))
+    if falas_na_ordem(falas) != falas:
+        raise ValueError("A conferência embaralhou os números do ranking.")
     textos, marcas = [abertura], []
     for c, fala in zip(itens, falas):
-        if not re.match(r"n[úu]mero \d", fala, re.I):
-            fala = f"Número {c['posicao']}: {c['nome']}. {fala}"
         marcas.append({"posicao": c["posicao"], "nome": c["nome"], "palavra": len(" ".join(textos).split()),
                        "cenas": _cenas_do_item(c, 3)})
         textos.append(fala)

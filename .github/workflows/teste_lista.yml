@@ -1,0 +1,36 @@
+name: Conferir lista de assuntos (sem publicar)
+
+# Roda quando assuntos.py muda na cópia de teste, ou pelo botão. Não usa IA e não publica nada.
+on:
+  push:
+    branches: [menos-e-melhor]
+    paths: [assuntos.py, teste_lista.py, .github/workflows/teste_lista.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        parte: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python -u teste_lista.py ${{ matrix.parte }} 4
+      - name: Guardar resultado
+        if: always()
+        run: |
+          mkdir r && cp lista.txt folha_*.jpg r/ 2>/dev/null || true
+          cd r && git init -q -b r && git add -A
+          git -c user.name=autovideo-bot -c user.email=autovideo-bot@users.noreply.github.com commit -qm "lista conferida"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/teste-resultado-lista-${{ matrix.parte }}
