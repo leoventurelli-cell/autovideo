@@ -1,0 +1,108 @@
+📰 Buscando as manchetes do assunto no Google Notícias...
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   buscas: ['tornado microexplosões Laguna', 'tornado microexplosões Santa Catarina', 'tornado Laguna noite'] → 20 manchetes
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 2395s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199783, Requested 5759. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 458s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199783, Requested 1276. Please
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ✅ 6 manchetes confirmam o assunto:
+      • Defesa Civil confirma tornado e microexplosões em Laguna (Jornal de Pomerode, 01/01)
+      • Imagens revelam cenário de destruição após tornado e microexplosões atingirem cidade turística de SC (ND Mais, 01/01)
+      • Tornado flagrado em vídeos e microexplosões: os fenômenos que destruíram cidade paradisíaca no Sul de SC (NSC Total, 01/01)
+      • Vídeo registra nuvem-funil associada a tornado que atingiu Laguna (4oito, 01/01)
+      • Tornado e microexplosões derrubam árvores em Laguna, SC (G1, 31/12)
+      • Defesa Civil confirma tornado e microexplosões após tempestade em Laguna (Prefeitura de Laguna -, 31/12)
+🧠 Escrevendo o roteiro (curto)...
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 2289s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199782, Requested 5516. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 3040s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199781, Requested 7255. Please
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+::warning title=Assunto repetido::Parecido com um vídeo recente: Tornado e microexplosões em Laguna
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 754s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199774, Requested 1970. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 2720s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199773, Requested 6523. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 20s): {"error":{"message":"Request too large for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Requested 1103. The request's 
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ✨ título viral: Tornado em Laguna: o que se sabe
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 495s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1424. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 495s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1424. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 37s): {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 742, Requested 873. Plea
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 5s): {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 106, Requested 977. Plea
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   🔎 checagem de fatos feita → Tornado e microexplosões em Laguna: o que se sabe
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 238s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199616, Requested 933. Please 
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 1619s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199616, Requested 4131. Please
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 2008s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199611, Requested 5036. Please
+   ⏳ limite do Groq em openai/gpt-oss-120b (pede 421s): {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199611, Requested 1363. Please
+   ⏳ limite do Groq em qwen/qwen3.8-27b (pede 51s): {"error":{"message":"Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on output tokens per minute (OTPM): Limit 1000, Used 870, Requested 977. Plea
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   🖼️  imagens conferidas com a narração: ['wiki:Laguna, Santa Catarina', 'ia:dark stormy sky over a coastal town at night', 'ia:funnel cloud spinning rapidly above trees', 'ia:broken trees and debris on a beach street', 'wiki:Defesa Civil (Brasil)', 'ia:explosion shockwave in the air', 'wiki:Severe weather damage examples', 'ia:flooded street with floating objects', 'wiki:Tornado', 'ia:lightning striking a palm tree', 'wiki:Funnel cloud', 'ia:wind whipping sand and leaves violently', 'wiki:Laguna, Santa Catarina city hall', 'ia:cracked asphalt road with uprooted tree', 'ia:weather radar screen displaying storm cells', 'ia:swirling vortex of dust and rain', 'ia:strong wind bending palm trees in a storm', 'wiki:Laguna beaches', 'ia:swirling vortex of dust and rain']
+   → Tornado e microexplosões em Laguna: o que se sabe
+🎙️  Gravando a narração...
+🎬 Baixando clipes (18 temas, 19 cenas)...
+   🔄 'Laguna, Santa Catarina': foto real ainda não usada (Santa Marta Lighthouse in Laguna - SanTa Catarina - Brazil.jpg)
+   🖼️  foto real 1/18: 'Laguna, Santa Catarina'
+   🎞️  vídeo de banco no lugar da IA: 'dark stormy sky'
+   🎨 imagem IA 3/18: 'funnel cloud spinning rapidly above trees'
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   imagem IA: tentativa 2 → 402 (servidor ocupado)
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   🎨 imagem IA 6/18: 'explosion shockwave in the air'
+   🖼️  foto real do Commons para 'Severe weather damage examples': NOAA Satellites Monitor Severe Weather Outbreak FireHotspot.webp
+   🎞️  vídeo de banco no lugar da IA: 'flooded street'
+   🖼️  foto real 9/18: 'Tornado'
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   imagem IA: tentativa 2 → 402 (servidor ocupado)
+   🖼️  foto real 11/18: 'Funnel cloud'
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   🎨 imagem IA 12/18: 'wind whipping sand and leaves violently'
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   imagem IA: tentativa 2 → 402 (servidor ocupado)
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   🎨 imagem IA 15/18: 'weather radar screen displaying storm cells'
+   🎞️  vídeo de banco no lugar da IA: 'swirling vortex'
+   imagem IA: tentativa 1 → 402 (servidor ocupado)
+   imagem IA: tentativa 2 → 402 (servidor ocupado)
+   visão indisponível em gemini-2.5-flash: 400 {
+  "error": {
+    "code": 400,
+    "message": "API key not valid. Please pass a valid API key.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+   
+   visão indisponível em gemini-flash-latest: 400 {
+  "error": {
+    "code": 400,
+    "message": "API key not valid. Please pass a valid API key.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+   
+   visão indisponível em gemini-flash-lite-latest: 400 {
+  "error": {
+    "code": 400,
+    "message": "API key not valid. Please pass a valid API key.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+   
+   ⚠️  Gemini não conferiu as imagens (gemini-flash-lite-latest: 400 {
+  "error": {
+    "code": 400,
+    "message": "API key not valid. Please pass a valid API key.",
+    "status": "INVALID_ARGUMENT",
+    "details": [
+      {
+   )
+   modelos de visão no Groq: ['qwen/qwen3.8-27b']
+   visão indisponível em qwen/qwen3.8-27b: 400 {"error":{"message":"Too many images provided.  This model supports up to 3 images","type":"invalid_request_error"}}
+
+   ⚠️  Groq não conferiu as imagens (qwen/qwen3.8-27b: 400 {"error":{"message":"Too many images provided.  This model supports up to 3 images","type":"invalid_request_error"}}
+)
+::warning title=Imagens::Ninguém conseguiu conferir as imagens deste vídeo; vale olhar antes de divulgar.
+   🖼️  11 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de fundo pronta
+   📒 7 fotos/vídeos anotados como usados (total: 2063)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2027-01-01_1528_tornado-e-microexplosoes-em-laguna-sc/tornado-e-microexplosoes-em-laguna-o-que.mp4 (0.9 min)
