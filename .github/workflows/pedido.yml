@@ -60,6 +60,15 @@ jobs:
             gh issue close "$NUMERO" -R "$REPO"
             exit 0 ;;
           esac
+          # [texto] ou [texto:rever]  → Short narrando exatamente o texto do corpo do pedido
+          case "$TITULO" in "[texto]"*|"[texto:rever]"*)
+            PUBLICAR=true
+            case "$TITULO" in "[texto:rever]"*) PUBLICAR=false ;; esac
+            gh workflow run diario.yml -R "$REPO" -f formato=curto -f tema="$CORPO" -f publicar="$PUBLICAR"
+            gh issue comment "$NUMERO" -R "$REPO" --body "📝 Texto recebido! Gerando o Short com ele. Em alguns minutos aparece no painel."
+            gh issue close "$NUMERO" -R "$REPO"
+            exit 0 ;;
+          esac
           FORMATO=curto
           case "$TITULO" in "[longo]"*) FORMATO=longo ;; esac
           TEMA=$(printf '%s' "$TITULO" | sed -E 's/^\[[a-z]+\][[:space:]]*//')

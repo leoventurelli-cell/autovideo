@@ -333,7 +333,16 @@ def main():
         video.CREDITOS.clear()
         print(f"🧠 Escrevendo o roteiro ({args.formato})...")
         r = gerador_roteiro.gerar_longo(tema, historico) if longo else gerador_roteiro.gerar(tema, historico)
-        exata = re.search(r"NARRAÇÃO EXATA:\s*(.+?)\s*(?:CENAS FIXAS:|$)", tema or "", re.S)
+        colado = None if longo else gerador_roteiro.texto_pronto(tema)  # caixa "texto pronto" do painel
+        # no texto colado, só o cabeçalho tem comandos: o que a pessoa escreveu nunca é lido como comando
+        comandos = tema.split("NARRAÇÃO EXATA:", 1)[0] if colado else (tema or "")
+        exata = None if colado else re.search(r"NARRAÇÃO EXATA:\s*(.+?)\s*(?:CENAS FIXAS:|$)", tema or "", re.S)
+        if colado:
+            r["roteiro"] = colado
+            cenas = list(r.get("cenas") or [r.get("assunto") or r["titulo"]])
+            quantas = min(24, max(10, len(colado.split()) // 9))  # texto maior pede mais imagens
+            r["cenas"] = [cenas[i % len(cenas)] for i in range(quantas)]  # revisar_cenas acerta uma a uma
+            print(f"   📝 texto pronto do painel: {len(colado.split())} palavras, narrado como foi escrito")
         if exata and not longo:  # pedido manual com o texto já escrito e conferido: narra exatamente isso
             r["roteiro"] = exata.group(1).strip()
             print("   📝 narração exata do pedido")
@@ -359,23 +368,29 @@ def main():
                 tema, tendencia = None, None
                 r = gerador_roteiro.gerar_longo(None, historico) if longo else gerador_roteiro.gerar(None, historico)
                 r = gerador_roteiro.textos_virais(r, args.formato, None)
+        if colado and r["roteiro"] != colado:  # a checagem de notícia não pode trocar as palavras de quem escreveu
+            r["roteiro"] = colado
+            achados = gerador_roteiro._proibidas(r)
+            if achados:
+                raise RuntimeError(f"Vídeo NÃO publicado: o texto de notícia usa termos que acusam ({achados}). "
+                                   "Troque esses termos no texto e peça de novo.")
         _chaves = r"(?:TÍTULO EXATO:|CAPA:|DESCRIÇÃO EXATA:|LEGENDA EXATA:|NARRAÇÃO EXATA:|CENAS FIXAS:|$)"
         for chave, campo in (("TÍTULO EXATO", "titulo"), ("CAPA", "texto_capa"),
                              ("DESCRIÇÃO EXATA", "descricao"), ("LEGENDA EXATA", "legenda_tiktok")):
-            m = re.search(chave + r":\s*(.+?)\s*" + _chaves, tema or "", re.S)
+            m = re.search(chave + r":\s*(.+?)\s*" + _chaves, comandos, re.S)
             if m and m.group(1).strip():  # pedido manual com título/capa/descrição já conferidos
                 r[campo] = m.group(1).strip()
                 print(f"   ✏️  {campo} exato do pedido: {r[campo][:60]}")
         r = gerador_roteiro.revisar_cenas(r)  # cada foto tem que mostrar o que está sendo dito naquele trecho
         if gerador_roteiro.modo_noticia(tema) and "ILUSTRAÇÃO DE IA" not in tema.upper():
             r["so_fotos_reais"] = True  # notícia: só fotos reais do assunto, nada de imagem genérica
-        fixas = re.search(r"CENAS FIXAS:\s*(.+)$", tema or "", re.S)
+        fixas = re.search(r"CENAS FIXAS:\s*(.+)$", comandos, re.S)
         if fixas and not longo:  # pedido manual com as imagens exatas, na ordem (separadas por |)
             r["cenas"] = [c.strip(" .") for c in fixas.group(1).split("|") if c.strip(" .")][:12] or r["cenas"]
             print(f"   🖼️  cenas fixas do pedido: {r['cenas']}")
-        if tema and "MÚSICA DE PERIGO" in tema.upper():
+        if "MÚSICA DE PERIGO" in comandos.upper():
             r["musica"] = "perigo"  # trilha de suspense feita na hora (video._trilha_perigo)
-        elif tema and ("MÚSICA PSICODÉLICA" in tema.upper() or "MÚSICA MÍSTICA" in tema.upper()):
+        elif "MÚSICA PSICODÉLICA" in comandos.upper() or "MÚSICA MÍSTICA" in comandos.upper():
             r["musica"] = "psicodelica"  # trilha psicodélica/mística feita na hora (video._trilha_psicodelica)
         if tendencia:
             r["tendencia"] = tendencia
@@ -411,7 +426,8 @@ def main():
         # e tenta de novo (até 3 vezes); se nada der certo, publica a melhor versão e avisa.
         # Vale também para tema pedido à mão: sem fotos reais novas que combinem, troca de tema em vez de
         # tapar buraco com imagem genérica ou repetida.
-        if not _alta():
+        # Texto pronto do painel: nunca troca de assunto; sai com o texto pedido e as imagens que houver.
+        if not _alta() and not gerador_roteiro.texto_pronto(tema):
             reservas = [t for t in TEMAS_RESERVA]
             random.shuffle(reservas)
             texto = " " + " ".join(str(erro.r.get(k, "")) for k in ("titulo", "assunto")).lower() + " "

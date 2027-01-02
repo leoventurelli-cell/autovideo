@@ -49,6 +49,9 @@
   .criar{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:18px;margin-bottom:16px}
   .criar form{display:grid;grid-template-columns:1fr auto auto;gap:10px}
   .criar input,.criar select{background:var(--bg);border:1px solid var(--borda);color:var(--texto);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px}
+  .criar form.texto{grid-template-columns:1fr}
+  .criar textarea{background:var(--bg);border:1px solid var(--borda);color:var(--texto);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;line-height:1.5;min-height:170px;width:100%;resize:vertical}
+  .criar .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .chip{background:var(--card2);border:1px solid var(--borda);color:var(--texto);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
   .chip:hover{border-color:var(--amarelo)}
@@ -209,6 +212,21 @@
       <div style="margin-top:6px">A chave fica guardada <b>só neste navegador</b> e só vale para o repositório autovideo.</div>
     </div>
     <div class="dica" id="chave-ok" style="display:none">⚡ Criação direta ativada neste navegador. <a href="#" onclick="esquecerChave();return false">desativar</a></div>
+  </section>
+
+  <section class="criar">
+    <h2 style="margin-top:0">📝 Pedir vídeo com texto pronto</h2>
+    <form id="form-texto" class="texto" onsubmit="pedirTexto(event)">
+      <textarea id="texto-pronto" aria-label="Texto do vídeo" placeholder="Cole aqui o texto. A voz vai falar exatamente o que estiver escrito." oninput="contarTexto()" required></textarea>
+      <div class="dica" id="texto-conta" style="margin:0">Cole o texto para ver quanto tempo o vídeo vai ter.</div>
+      <input id="texto-titulo" maxlength="95" placeholder="Título (opcional: se deixar vazio, a IA cria)" aria-label="Título do vídeo" autocomplete="off">
+      <select id="texto-publicar" aria-label="O que fazer quando ficar pronto">
+        <option value="true">Publicar quando ficar pronto</option>
+        <option value="false">Só criar, quero ver antes</option>
+      </select>
+      <button class="btn amarelo" type="submit" id="texto-botao" disabled>Criar vídeo com este texto</button>
+    </form>
+    <p class="dica" id="dica-texto" style="display:none">Abriu a página do pedido no GitHub: só clique em <b>Create</b>. Depois volte aqui: a barra abaixo mostra o andamento.</p>
   </section>
 
   <section class="progresso" id="progresso">
@@ -442,6 +460,43 @@
     window.open(url, '_blank');
     $('dica-pedido').style.display = 'block';
     acompanhar({wf: 'diario.yml', t0: Date.now(), rotulo, tipo: formato});
+  }
+
+  // ───────── texto pronto: a voz narra exatamente o que foi colado ─────────
+  const TEXTO_MIN = 20, TEXTO_MAX = 380;  // palavras (380 ≈ 3 minutos, o limite de um Short)
+  function palavrasDoTexto(){ return ($('texto-pronto').value.match(/[\p{L}\p{N}]+(?:[-'’.,][\p{L}\p{N}]+)*/gu) || []).length; }
+  function contarTexto(){
+    const n = palavrasDoTexto(), seg = Math.round(n / 2.1), e = $('texto-conta');
+    const tempo = seg < 60 ? `${seg} segundos` : `${Math.floor(seg / 60)} min ${seg % 60} s`;
+    const ok = n >= TEXTO_MIN && n <= TEXTO_MAX;
+    e.textContent = !n ? 'Cole o texto para ver quanto tempo o vídeo vai ter.'
+      : n < TEXTO_MIN ? `${n} palavras: muito curto. Escreva pelo menos ${TEXTO_MIN}.`
+      : n > TEXTO_MAX ? `${n} palavras: passou do limite de um Short (${TEXTO_MAX}). Corte ${n - TEXTO_MAX}.`
+      : `${n} palavras · vídeo de mais ou menos ${tempo}` + (seg < 60 ? ' (o TikTok só paga acima de 1 minuto)' : '');
+    e.style.color = n && !ok ? 'var(--vermelho)' : '';
+    $('texto-botao').disabled = !ok;
+    return ok;
+  }
+  function pedirTexto(ev){
+    ev.preventDefault();
+    if (!contarTexto()) return;
+    const texto = $('texto-pronto').value.trim();
+    const titulo = $('texto-titulo').value.trim();
+    const publicar = $('texto-publicar').value;
+    const tema = 'TEXTO PRONTO DO PAINEL.\n' + (titulo ? `TÍTULO EXATO: ${titulo}\n` : '') + `NARRAÇÃO EXATA: ${texto}`;
+    const rotulo = 'Criando vídeo com o seu texto: ' + (titulo || texto.replace(/\s+/g, ' ').slice(0, 50) + '…');
+    pedirAviso();
+    if (chave()) {
+      disparar('diario.yml', {formato: 'curto', tema, publicar}, rotulo, 'curto');
+      return;
+    }
+    const url = `${base}/issues/new?` + new URLSearchParams({
+      title: `${publicar === 'true' ? '[texto]' : '[texto:rever]'} ${titulo || 'Vídeo com texto pronto'}`, body: tema,
+    });
+    if (url.length > 7500) { alert('Este texto é grande demais para ir pela página do GitHub. Ative a opção "Criar sem sair do site" (logo acima) e tente de novo.'); return; }
+    window.open(url, '_blank');
+    $('dica-texto').style.display = 'block';
+    acompanhar({wf: 'diario.yml', t0: Date.now(), rotulo, tipo: 'curto'});
   }
 
   // ───────── chave do GitHub (opcional): cria/envia sem sair do site ─────────

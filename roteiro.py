@@ -205,6 +205,34 @@ def limpar_narracao(texto: str) -> str:
     return re.sub(r"\s+([,.!?])", r"\1", t).strip()
 
 
+MARCA_TEXTO_PRONTO = "TEXTO PRONTO DO PAINEL."
+
+
+def texto_pronto(tema: str | None) -> str | None:
+    """Texto colado na caixa "Pedir vídeo com texto pronto" do painel, limpo para a voz ler
+    (sem asteriscos, marcadores, links e emojis), mas com as MESMAS palavras. None = não é esse tipo de pedido."""
+    if not (tema or "").startswith(MARCA_TEXTO_PRONTO) or "NARRAÇÃO EXATA:" not in tema:
+        return None
+    t = tema.split("NARRAÇÃO EXATA:", 1)[1]
+    t = re.sub(r"https?://\S+", "", t)
+    t = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]", "", t)
+    linhas = []
+    for linha in t.splitlines():
+        linha = re.sub(r"^\s*(?:#+|[-•–—>]+)\s*", "", linha)
+        linha = re.sub(r"[ \t]+", " ", re.sub(r"[*_`~#|]+", " ", linha)).strip()
+        linha = re.sub(r"\s+([,.!?;:])", r"\1", linha)
+        if not re.search(r"\w", linha):
+            continue
+        linhas.append(linha)
+    # linha sem pontuação seguida de outra que começa com maiúscula (título, item de lista): a voz precisa da pausa
+    saida = ""
+    for linha in linhas:
+        if saida:
+            saida += (". " if re.search(r"\w$", saida) and linha[0].isupper() else " ")
+        saida += linha
+    return saida or None
+
+
 # Quando nada do que está em alta serve, o canal usa estes temas que mais despertam curiosidade
 # (um por vez, em rodízio diário, para variar).
 CATEGORIAS_CURIOSAS = [  # foco do canal: lugares curiosos, assombrados, contato alienígena e saúde

@@ -1,0 +1,64 @@
+name: Teste texto pronto (sem publicar)
+
+# Roda só na cópia "pedir-texto-pronto". NADA é publicado e o main não é tocado.
+# O vídeo de teste fica no branch teste-resultado-texto.
+on:
+  push:
+    branches: [pedir-texto-pronto]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: teste-texto
+  cancel-in-progress: true
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TZ: America/Sao_Paulo
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      NICHO: ${{ vars.NICHO }}
+      CANAL: ${{ vars.CANAL }}
+      VOZ: ${{ vars.VOZ }}
+      PUBLICAR_YOUTUBE: "nao"
+      PUBLICAR_TIKTOK: "nao"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar
+        run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+          mkdir -p fontes
+          [ -f fontes/Poppins-Bold.ttf ] || curl -sSL -o fontes/Poppins-Bold.ttf \
+            https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+          pip install -r requirements.txt
+      - name: Gerar o vídeo de teste
+        run: |
+          set -o pipefail
+          touch /tmp/marca
+          TEMA="TEXTO PRONTO DO PAINEL.
+          NARRAÇÃO EXATA: $(cat testes_texto/polvo.txt)"
+          python main.py --formato curto --sem-publicar --tema "$TEMA" 2>&1 | tee log.txt
+      - name: Guardar resultado
+        if: always()
+        run: |
+          mkdir -p teste_saida
+          cp log.txt teste_saida/registro.txt || true
+          find saida -name roteiro.json -newer /tmp/marca -exec cp {} teste_saida/ \;
+          MP4=$(find saida -name "*.mp4" -newer /tmp/marca -printf "%T@ %p\n" | sort -n | tail -1 | cut -d' ' -f2-)
+          if [ -n "$MP4" ]; then
+            cp "$MP4" teste_saida/short_texto.mp4
+            ffmpeg -y -loglevel error -i "$MP4" -vf "fps=1/2,scale=216:-1,tile=6x5:padding=4" -frames:v 1 teste_saida/mosaico.jpg
+          fi
+          cd teste_saida
+          git init -q -b r && git add -A
+          git -c user.name=autovideo-bot -c user.email=autovideo-bot@users.noreply.github.com commit -qm "resultado do teste (texto pronto)"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/teste-resultado-texto
