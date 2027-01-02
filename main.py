@@ -340,7 +340,7 @@ def main():
         if colado:
             r["roteiro"] = colado
             cenas = list(r.get("cenas") or [r.get("assunto") or r["titulo"]])
-            quantas = min(24, max(10, len(colado.split()) // 9))  # texto maior pede mais imagens
+            quantas = min(30, max(10, len(colado.split()) // 9))  # texto maior pede mais imagens
             r["cenas"] = [cenas[i % len(cenas)] for i in range(quantas)]  # revisar_cenas acerta uma a uma
             print(f"   📝 texto pronto do painel: {len(colado.split())} palavras, narrado como foi escrito")
         if exata and not longo:  # pedido manual com o texto já escrito e conferido: narra exatamente isso

@@ -221,8 +221,8 @@
       <div class="dica" id="texto-conta" style="margin:0">Cole o texto para ver quanto tempo o vídeo vai ter.</div>
       <input id="texto-titulo" maxlength="95" placeholder="Título (opcional: se deixar vazio, a IA cria)" aria-label="Título do vídeo" autocomplete="off">
       <select id="texto-publicar" aria-label="O que fazer quando ficar pronto">
-        <option value="true">Publicar quando ficar pronto</option>
         <option value="false">Só criar, quero ver antes</option>
+        <option value="true">Publicar direto quando ficar pronto</option>
       </select>
       <button class="btn amarelo" type="submit" id="texto-botao" disabled>Criar vídeo com este texto</button>
     </form>
@@ -463,10 +463,10 @@
   }
 
   // ───────── texto pronto: a voz narra exatamente o que foi colado ─────────
-  const TEXTO_MIN = 20, TEXTO_MAX = 380;  // palavras (380 ≈ 3 minutos, o limite de um Short)
+  const TEXTO_MIN = 20, TEXTO_MAX = 500;  // palavras (a voz fala ~3 por segundo; Short vai até 3 minutos)
   function palavrasDoTexto(){ return ($('texto-pronto').value.match(/[\p{L}\p{N}]+(?:[-'’.,][\p{L}\p{N}]+)*/gu) || []).length; }
   function contarTexto(){
-    const n = palavrasDoTexto(), seg = Math.round(n / 2.1), e = $('texto-conta');
+    const n = palavrasDoTexto(), seg = Math.round(n / 3), e = $('texto-conta');
     const tempo = seg < 60 ? `${seg} segundos` : `${Math.floor(seg / 60)} min ${seg % 60} s`;
     const ok = n >= TEXTO_MIN && n <= TEXTO_MAX;
     e.textContent = !n ? 'Cole o texto para ver quanto tempo o vídeo vai ter.'
