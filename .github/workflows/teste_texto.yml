@@ -1,7 +1,7 @@
 name: Teste texto pronto (sem publicar)
 
 # Roda só na cópia "pedir-texto-pronto". NADA é publicado e o main não é tocado.
-# O vídeo de teste fica no branch teste-resultado-texto.
+# O vídeo de teste fica no branch teste-resultado-moab.
 on:
   push:
     branches: [pedir-texto-pronto]
@@ -44,8 +44,7 @@ jobs:
         run: |
           set -o pipefail
           touch /tmp/marca
-          TEMA="TEXTO PRONTO DO PAINEL.
-          NARRAÇÃO EXATA: $(cat testes_texto/polvo.txt)"
+          TEMA="$(cat testes_texto/moab.txt)"
           python main.py --formato curto --sem-publicar --tema "$TEMA" 2>&1 | tee log.txt
       - name: Guardar resultado
         if: always()
@@ -61,4 +60,4 @@ jobs:
           cd teste_saida
           git init -q -b r && git add -A
           git -c user.name=autovideo-bot -c user.email=autovideo-bot@users.noreply.github.com commit -qm "resultado do teste (texto pronto)"
-          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/teste-resultado-texto
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/teste-resultado-moab
