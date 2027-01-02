@@ -8,7 +8,7 @@ ATAQUE = "GBU-43 MOAB Iran 2027.webm"
 CENAS = [
     ("Os Estados Unidos lançaram", [ATAQUE], 0),
     ("Ela pesa quase", ["MOAB bomb.jpg"], 0),
-    ("Foi na sexta", [ATAQUE], 4),
+    ("Foi na sexta", ["MC-130J Commando II near Hurlburt Field.jpg"], 0),
     ("O alvo foi", [ATAQUE], 10.6),
     ("O comando militar", ["United Arab Emirates, Oman, and the Persian Gulf (MODIS 2016-04-29).jpg"], 0),
     ("a ilha de Farsi", ["Farsi island-en.png"], 0),
@@ -19,11 +19,12 @@ CENAS = [
     ("A força é", ["MOABAFAM.JPG"], 0),
     ("mas a bomba de Hiroshima", ["Atomic cloud over Hiroshima.jpg"], 0),
     ("Antes disso", ["?MOAB Afghanistan", "?MOAB strike Achin", "?Nangarhar airstrike",
-                     "MC-130J Commando II Low Level Flight over Ukraine and the Black Sea (6781639).jpg"], 0),
-    ("Segundo os americanos", ["Strait of Hormuz (MODIS 2020-12-04).jpg"], 0),
-    ("Até agora", ["Oil tanker Niovi seized by Iran's Islamic Revolutionary Guard Corps Navy.webm"], 5),
+                     "MC-130J Commando II Low Level Flight over Ukraine and the Black Sea (6781639).jpg"], 7),
+    ("Segundo os americanos", ["Iss069e056939.jpg"], 0),
+    ("Até agora", ["Oil tanker Niovi seized by Iran's Islamic Revolutionary Guard Corps Navy.webm"], 14),
     ("Você acha", ["MC-130J Commando II Low Level Flight over Ukraine and the Black Sea (6781642).jpg"], 0),
 ]
+FIM = {10.6: 11.9, 8: 11.9}  # para antes do clarão que deixa a câmera térmica preta
 CACHE = {}
 
 
@@ -99,7 +100,7 @@ def clipes(cenas, pasta, **kw):
         arq, ehvideo = item
         if ehvideo:
             corte = pasta / f"clipe_{k}_commons.mp4"
-            resta = video.duracao(arq) - ini
+            resta = FIM.get(ini, video.duracao(arq)) - ini
             dur = min(video._DUR[k] + 0.3, resta)
             lento = max(1.0, (video._DUR[k] + 0.3) / dur)  # se o trecho acabar antes, passa mais devagar (sem repetir)
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(ini), "-t", f"{dur:.2f}", "-i", str(arq), "-an",
