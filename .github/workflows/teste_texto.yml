@@ -5,6 +5,7 @@ name: Teste texto pronto (sem publicar)
 on:
   push:
     branches: [pedir-texto-pronto]
+    paths: ["testes_texto/moab.txt"]
 
 permissions:
   contents: write

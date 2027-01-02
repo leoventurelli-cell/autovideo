@@ -1,0 +1,20 @@
+name: Teste busca de fotos
+on:
+  push:
+    branches: [pedir-texto-pronto]
+    paths: ["testes_texto/busca.txt"]
+permissions:
+  contents: write
+jobs:
+  busca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt && mkdir -p teste_saida && python testes_texto/buscar.py
+      - run: |
+          cd teste_saida && git init -q -b r && git add -A
+          git -c user.name=autovideo-bot -c user.email=autovideo-bot@users.noreply.github.com commit -qm "busca"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:refs/heads/teste-resultado-busca
