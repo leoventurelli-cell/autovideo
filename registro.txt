@@ -1,0 +1,36 @@
+🧠 Escrevendo o roteiro (curto)...
+   (roteiro escrito pelo modelo openai/gpt-oss-120b no Groq)
+   📝 texto pronto do painel: 105 palavras, narrado como foi escrito
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1339. Please try again in 7m37.92s. Need more tokens? Upgrade to Dev Tier today at https://c
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1339. Please try again in 7m37.92s. Need more tokens? Upgrade to Dev Tier today at https://c
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1303. Please try again in 7m22.368s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 3779. Please try again in 25m12s. Need more tokens? Upgrade to Dev Tier today at https://con
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 1327. Please try again in 7m32.736s. Need more tokens? Upgrade to Dev Tier today at https://
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199721, Requested 3755. Please try again in 25m1.632s. Need more tokens? Upgrade to Dev Tier today at https://
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   ✨ título viral: Polvo: por que ele para de bater o CORAÇÃO ao nadar?
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199439, Requested 1164. Please try again in 4m20.495999999s. Need more tokens? Upgrade to Dev Tier today at ht
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199439, Requested 1164. Please try again in 4m20.495999999s. Need more tokens? Upgrade to Dev Tier today at ht
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199439, Requested 1137. Please try again in 4m8.832s. Need more tokens? Upgrade to Dev Tier today at https://c
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199438, Requested 1161. Please try again in 4m18.767999999s. Need more tokens? Upgrade to Dev Tier today at ht
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199438, Requested 3574. Please try again in 21m41.184s. Need more tokens? Upgrade to Dev Tier today at https:/
+   ⚠️ Groq (openai/gpt-oss-120b) respondeu 429 {"error":{"message":"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kv86fhnbef8vx6ka2n74aszh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199438, Requested 3250. Please try again in 19m21.216s. Need more tokens? Upgrade to Dev Tier today at https:/
+   (roteiro escrito pelo modelo qwen/qwen3.8-27b no Groq)
+   🖼️  imagens conferidas com a narração: ['wiki:Octopus', 'wiki:Octopus', 'wiki:Octopus anatomy', 'wiki:Octopus', 'wiki:Hemocyanin', 'wiki:Hemerythrin', 'wiki:Octopus behavior', 'wiki:Octopus locomotion', 'wiki:Octopus nervous system', 'wiki:Octopus arm', 'wiki:Octopus']
+   → Polvo: por que ele para de bater o CORAÇÃO ao nadar?
+🎙️  Gravando a narração...
+🎬 Baixando clipes (8 temas, 11 cenas)...
+   🖼️  foto real 1/8: 'Octopus'
+   🖼️  foto real do Commons para 'Octopus anatomy': Main features of the anatomy of Octopus vulgaris in relation to the pallial nerve.webp
+   🖼️  foto real 3/8: 'Hemocyanin'
+   🖼️  foto real 4/8: 'Hemerythrin'
+   🎞️  vídeo de banco no lugar da IA: 'octopus behavior'
+   🎞️  vídeo de banco no lugar da IA: 'octopus locomotion'
+   🎞️  vídeo de banco no lugar da IA: 'octopus arm'
+   🖼️  7 imagens diferentes
+✂️  Preparando cenas...
+📝 Criando legendas...
+🎧 Juntando tudo...
+   🎵 trilha de ciência pronta
+   📒 7 fotos/vídeos anotados como usados (total: 2117)
+✅ Vídeo pronto: /home/runner/work/autovideo/autovideo/saida/2027-01-02_1128_polvo-com-tres-coracoes/polvo-por-que-ele-para-de-bater-o-coraca.mp4 (0.6 min)
