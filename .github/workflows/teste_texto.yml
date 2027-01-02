@@ -45,8 +45,7 @@ jobs:
         run: |
           set -o pipefail
           touch /tmp/marca
-          TEMA="$(cat testes_texto/moab.txt)"
-          python main.py --formato curto --sem-publicar --tema "$TEMA" 2>&1 | tee log.txt
+          python testes_texto/fazer_moab.py 2>&1 | tee log.txt
       - name: Guardar resultado
         if: always()
         run: |

@@ -1,9 +1,8 @@
 TEXTO PRONTO DO PAINEL. Notícia sobre armamento real, tom neutro, sem tomar lado.
 TÍTULO EXATO: MOAB: a bomba que os EUA lançaram no Irã
 CAPA: MÃE DE TODAS AS BOMBAS
-DESCRIÇÃO EXATA: Os Estados Unidos confirmaram o uso da GBU-43, a MOAB, contra uma ilha do Irã em 1º de janeiro de 2027. Veja como essa bomba funciona, o que já foi confirmado e o que ainda não se sabe. Informações apuradas em 2 de janeiro de 2027: Comando Central dos EUA (CENTCOM), CNN e Military.com. Imagens de arquivo da bomba, dos aviões e da região; não são do ataque.
-LEGENDA EXATA: A bomba que os EUA lançaram no Irã: como funciona e o que ainda não se sabe (imagens de arquivo)
-CENAS FIXAS: commons:MOAB explosion | commons:GBU-43 MOAB | commons:Massive Ordnance Air Blast | wiki:Farsi Island | commons:Persian Gulf satellite | commons:MC-130J Commando II | commons:MC-130 airdrop | commons:MOAB test | commons:MOAB bomb | commons:Hiroshima atomic cloud | commons:MOAB Afghanistan | commons:Strait Hormuz ship
+DESCRIÇÃO EXATA: Os Estados Unidos confirmaram o uso da GBU-43, a MOAB, contra uma ilha do Irã em 1º de janeiro de 2027. Veja como essa bomba funciona, o que já foi confirmado e o que ainda não se sabe. Informações apuradas em 2 de janeiro de 2027: Comando Central dos EUA (CENTCOM), CNN e Military.com. As cenas em visão noturna e térmica são do vídeo do ataque divulgado pelos militares dos EUA; as demais são imagens de arquivo.
+LEGENDA EXATA: A bomba que os EUA lançaram no Irã: como funciona e o que ainda não se sabe
 NARRAÇÃO EXATA: Os Estados Unidos lançaram no Irã a bomba conhecida como "mãe de todas as bombas". O nome oficial é GBU-43, ou MOAB. Ela pesa quase dez toneladas e tem cerca de nove metros de comprimento.
 
 Foi na sexta-feira, primeiro de janeiro, logo na primeira hora da nova onda de ataques. O alvo foi uma ilha usada pela Guarda Revolucionária do Irã. O comando militar americano não disse o nome, mas uma autoridade identificou o lugar: a ilha de Farsi, no Golfo Pérsico.
